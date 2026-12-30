@@ -3856,13 +3856,13 @@ function _syncFromSupabase() {
     render(); updBadge();
     var t=new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
     setFbStatus('live','Live · '+t);
-    if(_sbHideOnSync){hideLoadingScreen();_sbHideOnSync=false;}
+    if(_sbHideOnSync&&_sbMinElapsed){hideLoadingScreen();_sbHideOnSync=false;}
     _sbSyncDone=true;
   }).catch(function(e){
     console.warn('Supabase sync failed:',e);
     setFbStatus('error', 'Offline');
     render(); updBadge();
-    if(_sbHideOnSync){hideLoadingScreen();_sbHideOnSync=false;}
+    if(_sbHideOnSync&&_sbMinElapsed){hideLoadingScreen();_sbHideOnSync=false;}
     _sbSyncDone=true;
   });
 }
@@ -9032,6 +9032,7 @@ function lgForgot(){
 }
 /* After a correct login: same welcome → load flow the PIN path uses */
 function crmEnterApp(nm){
+  _sbFirstLogin=true; _sbMinElapsed=false; _sbSyncDone=false;
   hideLogin();
   showWelcomeBack(nm+' \uD83D\uDC4B',function(){
     showWelcomeLottie();
@@ -9125,7 +9126,7 @@ function crmApplyPerms(){
 /* PIN path marks the session as PIN (admin fallback) */
 (function(){
   var _ps=window.pinSubmit;
-  window.pinSubmit=function(){ localStorage.setItem('crm_auth_mode','pin'); _crmUser=null; return _ps.apply(this,arguments); };
+  window.pinSubmit=function(){ _sbFirstLogin=true; _sbMinElapsed=false; _sbSyncDone=false; localStorage.setItem('crm_auth_mode','pin'); _crmUser=null; return _ps.apply(this,arguments); };
 })();
 /* Restore an email session on reload; handle password-reset links */
 (function(){
