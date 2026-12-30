@@ -2472,7 +2472,7 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;color:var(--text-primary)
     <div class="nav-item" onclick="showView('journal',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span><span class="nav-label">Daily Log</span></div>
     <div class="nav-item" onclick="showView('meetingnotes',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="nav-label">Meeting Notes</span></div>
     <div class="nav-sec">Accounts</div>
-    <div class="nav-item" onclick="showView('accounts',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span class="nav-label">Accounts &amp; Billing</span></div>
+    <div class="nav-item nav-parent" id="acct-parent" onclick="toggleAcctMenu()" aria-expanded="false"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span class="nav-label">Accounts &amp; Billing</span><span class="nav-chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></div>
     <div id="acct-main-subnav" class="nav-sub"></div>
   </nav>
   
@@ -4848,8 +4848,19 @@ var ACCT_SUB_ICONS={
 function goAcct(v){
   _acctView=v;
   if(typeof curView!=='undefined' && curView==='accounts'){ switchAcctView(v); renderAcctMainSubnav(); }
-  else { showView('accounts', document.querySelector(".nav-item[onclick*=\"'accounts'\"]")); }
+  else { showView('accounts', document.getElementById('acct-parent')); }
   try{ if(window.innerWidth<=768) closeMobMoreSheet(); }catch(e){}
+}
+function setAcctMenuOpen(open){
+  var par=document.getElementById('acct-parent'), box=document.getElementById('acct-main-subnav');
+  if(!par||!box) return;
+  par.classList.toggle('open',open); box.classList.toggle('open',open);
+  par.setAttribute('aria-expanded',open?'true':'false');
+  try{ localStorage.setItem('_acctMenuOpen',open?'1':'0'); }catch(e){}
+}
+function toggleAcctMenu(){
+  var box=document.getElementById('acct-main-subnav');
+  setAcctMenuOpen(!(box&&box.classList.contains('open')));
 }
 function renderAcctMainSubnav(){
   var box=document.getElementById('acct-main-subnav'); if(!box) return;
@@ -4860,12 +4871,16 @@ function renderAcctMainSubnav(){
   var items=[['acc-dashboard','Dashboard',0],['acc-clients','Clients',0],['acc-billing-requests','Billing Requests',pBR],['acc-invoices','Invoices',0],['acc-payments','Payments',pPm]];
   if(!_acctUser||_acctRole==='admin'){ items.push(['acc-users','Users',0]); items.push(['acc-activity','Activity',0]); }
   var onAcct=(typeof curView!=='undefined'&&curView==='accounts');
-  box.innerHTML=items.map(function(it){
+  var par=document.getElementById('acct-parent');
+  if(par){ par.classList.toggle('active',onAcct); }
+  if(onAcct && !box.classList.contains('open')) setAcctMenuOpen(true);
+  else if(!box.dataset.init){ box.dataset.init='1'; setAcctMenuOpen(localStorage.getItem('_acctMenuOpen')==='1'); }
+  box.innerHTML='<div class="nav-sub-inner">'+items.map(function(it){
     var act=onAcct&&(_acctView||'acc-dashboard')===it[0];
     return '<div class="nav-item nav-subitem'+(act?' sub-active':'')+'" onclick="goAcct(\''+it[0]+'\')" title="'+it[1]+'">'+
       '<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ACCT_SUB_ICONS[it[0]]+'</svg></span>'+
       '<span class="nav-label">'+it[1]+'</span>'+(it[2]>0?'<span class="nav-badge">'+it[2]+'</span>':'')+'</div>';
-  }).join('');
+  }).join('')+'</div>';
 }
 function acctSubNav() {
   try{ renderAcctMainSubnav(); }catch(e){}
@@ -8549,6 +8564,15 @@ console.log('[SimpliEd CRM] Agent Graph loaded. Access via window.CRM_AGENTS');
 .mob-nav-item .li{width:22px;height:22px}
 
 /* Accounts sub-menu inside main sidebar */
+.nav-chev{margin-left:auto;display:flex;align-items:center;opacity:.55;transition:transform .25s var(--ease),opacity .2s}
+.nav-parent:hover .nav-chev{opacity:.9}
+.nav-parent.open .nav-chev{transform:rotate(90deg);opacity:.9}
+.nav-sub{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s var(--ease),opacity .2s,margin .28s;margin:0!important}
+.nav-sub>*{min-height:0}
+.nav-sub.open{grid-template-rows:1fr;opacity:1;margin:2px 0 8px!important}
+.nav-sub-inner{overflow:hidden}
+.sidebar.mini .nav-chev{display:none}
+
 .nav-sub{margin:2px 0 8px;position:relative}
 .nav-sub::before{content:'';position:absolute;left:31px;top:4px;bottom:4px;width:1px;background:rgba(255,255,255,.10)}
 .nav-subitem{margin:1px 10px 1px 26px!important;padding:6px 10px!important;font-size:12.5px!important}
