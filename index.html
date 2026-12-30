@@ -3537,7 +3537,7 @@ function pinSubmit(){
           setTimeout(function(){
             _sbMinElapsed=true;
             if(_sbSyncDone){clearTimeout(_sbFB);hideLoadingScreen();_sbHideOnSync=false;}
-          },700);
+          },3500);
           initFirebase(); startIdleTimer();
         } else { initFirebase(); startIdleTimer(); }
       });
@@ -8196,7 +8196,7 @@ if (isAuthed()) {
         setTimeout(function() {
           _sbMinElapsed = true;
           if (_sbSyncDone) { clearTimeout(_sbFallback); hideLoadingScreen(); _sbHideOnSync = false; }
-        }, 700);
+        }, 3500);
         initFirebase(); startIdleTimer();
       } else {
         initFirebase(); startIdleTimer();
@@ -9039,7 +9039,7 @@ function crmEnterApp(nm){
       _sbFirstLogin=false; sessionStorage.setItem('_sbShown','1');
       showLoadingScreen(); _sbHideOnSync=true;
       var fb=setTimeout(function(){ if(_sbHideOnSync)hideLoadingScreen(); _sbHideOnSync=false; },7000);
-      setTimeout(function(){ _sbMinElapsed=true; if(_sbSyncDone){clearTimeout(fb);hideLoadingScreen();_sbHideOnSync=false;} },700);
+      setTimeout(function(){ _sbMinElapsed=true; if(_sbSyncDone){clearTimeout(fb);hideLoadingScreen();_sbHideOnSync=false;} },3500);
     }
     initFirebase(); startIdleTimer(); crmApplyPerms();
   });
