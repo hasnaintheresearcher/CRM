@@ -2774,6 +2774,7 @@ function pinSubmit(){
     if(hashed===_h7k||hashed===h2nd){
       localStorage.setItem(_s5e,'1');
       if(err){err.textContent='';err.classList.remove('show');}
+      hideLogin();
       var nm='Welcome Back';
       if(hashed==='3bc098c10285bf1e6e0c956a60dfe2ad4fe360aaa50e2f2d99584e27ec1b12b7'){
         nm='Welcome Back, Mr. Rehman'; _currentUser='Rehman';
