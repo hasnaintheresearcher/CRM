@@ -2474,6 +2474,9 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;color:var(--text-primary)
     <div class="nav-sec">Accounts</div>
     <div class="nav-item nav-parent" id="acct-parent" onclick="toggleAcctMenu()" aria-expanded="false"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span class="nav-label">Accounts &amp; Billing</span><span class="nav-chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></div>
     <div id="acct-main-subnav" class="nav-sub"></div>
+    <div class="nav-sec">Administration</div>
+    <div class="nav-item nav-parent" id="ur-parent" onclick="toggleUrMenu()" aria-expanded="false"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4-6.3"/></svg></span><span class="nav-label">Users &amp; Roles</span><span class="nav-chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></div>
+    <div id="ur-subnav" class="nav-sub"></div>
   </nav>
   
 </aside>
@@ -4078,12 +4081,12 @@ function showView(v,el){
   var T={dashboard:'Dashboard',prospects:'All Prospects',reminders:'Reminders',
     active:'Active Leads',closed:'Deals Closed',meetings:'All Meetings',
     updates:'Update Requests',onboarding:'Onboarding',journal:'Daily Log',
-    meetingnotes:'Meeting Notes',accounts:'Accounts & Billing'};
+    meetingnotes:'Meeting Notes',accounts:'Accounts & Billing',users:'Users',roles:'Roles & Permissions'};
   var S={dashboard:'',prospects:'All school contacts',reminders:'Upcoming follow-ups',
     active:'Schools in your pipeline',closed:'Signed agreements & revenue',
     meetings:'Your scheduled meetings',updates:'Client-requested updates',
     onboarding:'Track each signed school',journal:'Quick log of visits & calls',
-    meetingnotes:'Notes from school meetings',accounts:'Billing, invoices & payments'};
+    meetingnotes:'Notes from school meetings',accounts:'Billing, invoices & payments',users:'Team members and their roles',roles:'Control what each role can access'};
 
   document.getElementById('pg-title').textContent = T[v]||v;
   var _cName = sessionStorage.getItem('_cUser')||_currentUser;
@@ -6141,6 +6144,7 @@ function toggleUserStatus(id) {
 
 function render(){
   try{ renderAcctMainSubnav(); }catch(e){}
+  try{ renderUrSubnav(); }catch(e){}
   var c=document.getElementById('content');
   if(curView==='dashboard')renderDash(c);
   else if(curView==='prospects')renderList(c,'all');
@@ -6153,6 +6157,8 @@ function render(){
   else if(curView==='journal')renderJournalView(c);
   else if(curView==='meetingnotes')renderMeetingNotesView(c);
   else if(curView==='accounts')renderAcctModule(c);
+  else if(curView==='users')renderUsersView(c);
+  else if(curView==='roles')renderRolesView(c);
 }
 
 // ── DASHBOARD ──
@@ -8555,6 +8561,314 @@ console.log('[SimpliEd CRM] Agent Graph loaded. Access via window.CRM_AGENTS');
 
 
 
+</script>
+<style id="rbac-css">
+.rb-wrap{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.rb-card{background:#fff;border:1px solid var(--border);border-radius:var(--r4,18px);box-shadow:var(--shadow-1)}
+.rb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.rb-title{font-size:15px;font-weight:700;color:var(--text-primary);letter-spacing:-.2px}
+.rb-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.rb-role{display:flex;align-items:center;gap:10px;padding:11px 14px;margin:4px 8px;border-radius:12px;cursor:pointer;transition:background .15s}
+.rb-role:hover{background:var(--surface-2)}
+.rb-role.on{background:var(--brand-light);box-shadow:inset 0 0 0 1px var(--brand-mid)}
+.rb-dot{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+.rb-role-name{font-weight:650;font-size:13.5px;color:var(--text-primary)}
+.rb-role-meta{font-size:11.5px;color:var(--text-muted)}
+.rb-table{width:100%;border-collapse:separate;border-spacing:0}
+.rb-table th{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);text-align:center;padding:12px 10px;background:var(--surface-2);border-bottom:1px solid var(--border);position:sticky;top:0}
+.rb-table th:first-child{text-align:left;padding-left:20px}
+.rb-table td{padding:10px;border-bottom:1px solid #f0f1f6;text-align:center;font-size:13.5px}
+.rb-table td:first-child{text-align:left;padding-left:20px}
+.rb-table tr.rb-parent td{background:#fafaff;font-weight:650}
+.rb-table tr.rb-child td:first-child{padding-left:48px;color:var(--text-secondary)}
+.rb-table tr.rb-child td:first-child::before{content:'';display:inline-block;width:10px;height:10px;border-left:1.5px solid var(--border-2);border-bottom:1.5px solid var(--border-2);border-bottom-left-radius:3px;margin:-6px 10px 0 -18px;vertical-align:middle}
+.rb-table tr:hover td{background:#f7f6ff}
+.rb-ck{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.6px solid var(--border-2);border-radius:6px;cursor:pointer;display:inline-grid;place-content:center;transition:all .15s;background:#fff;vertical-align:middle}
+.rb-ck:hover{border-color:var(--brand)}
+.rb-ck:checked{background:var(--brand);border-color:var(--brand)}
+.rb-ck:checked::after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.rb-ck:indeterminate{background:var(--brand-light);border-color:var(--brand)}
+.rb-ck:indeterminate::after{content:'';width:8px;height:2px;background:var(--brand);border-radius:2px}
+.rb-ck:disabled{opacity:.45;cursor:not-allowed}
+.rb-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:650;border:1px solid}
+.rb-in{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13.5px;background:#fff}
+.rb-in:focus{outline:none;border-color:var(--brand-mid);box-shadow:0 0 0 4px rgba(91,76,240,.10)}
+.rb-ut td,.rb-ut th{text-align:left!important}
+.rb-ut td{padding:12px 20px!important}
+.rb-av{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;margin-right:10px;vertical-align:middle}
+.rb-actions{display:flex;gap:6px;justify-content:flex-end}
+.rb-ib{width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center}
+.rb-ib:hover{border-color:var(--brand-mid);color:var(--brand)}
+.rb-ib.danger:hover{border-color:#fecaca;color:#dc2626;background:#fef2f2}
+.rb-modal-ov{position:fixed;inset:0;background:rgba(17,19,39,.4);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9000;padding:16px}
+.rb-modal{background:#fff;border-radius:20px;box-shadow:var(--shadow-3);width:100%;max-width:440px;overflow:hidden}
+.rb-modal .rb-body{padding:20px;display:grid;gap:14px}
+.rb-modal label{font-size:12px;font-weight:650;color:var(--text-secondary);display:block;margin-bottom:6px}
+.rb-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;background:var(--surface-2)}
+.rb-note{font-size:12px;color:var(--text-muted);padding:12px 20px;display:flex;gap:8px;align-items:center}
+@media(max-width:900px){.rb-wrap{grid-template-columns:1fr}.rb-scroll{overflow-x:auto}}
+</style>
+<script>
+/* ═══ Users & Roles (RBAC setup) ═══ */
+var RB_ACTIONS=[['view','View'],['add','Add'],['edit','Edit'],['delete','Delete']];
+var RB_MENU=[
+  {id:'dashboard',label:'Dashboard'},
+  {id:'prospects',label:'All Prospects'},
+  {id:'reminders',label:'Reminders'},
+  {id:'active',label:'Active Leads'},
+  {id:'closed',label:'Deals Closed'},
+  {id:'meetings',label:'All Meetings'},
+  {id:'updates',label:'Update Requests'},
+  {id:'onboarding',label:'Onboarding'},
+  {id:'journal',label:'Daily Log'},
+  {id:'meetingnotes',label:'Meeting Notes'},
+  {id:'accounts',label:'Accounts & Billing',children:[
+    {id:'acc-dashboard',label:'Dashboard'},{id:'acc-clients',label:'Clients'},
+    {id:'acc-billing-requests',label:'Billing Requests'},{id:'acc-invoices',label:'Invoices'},
+    {id:'acc-payments',label:'Payments'},{id:'acc-users',label:'Users'},{id:'acc-activity',label:'Activity'}]},
+  {id:'usersroles',label:'Users & Roles',children:[
+    {id:'ur-users',label:'Users'},{id:'ur-roles',label:'Roles & Permissions'}]}
+];
+var RB_COLORS=['#5b4cf0','#0ea5e9','#10b981','#f59e0b','#ec4899','#8b5cf6','#ef4444','#14b8a6'];
+var rbac={roles:[],users:[]}, _rbLoaded=false, _rbSel=null;
+
+function rbAllIds(){var a=[];RB_MENU.forEach(function(m){a.push(m.id);(m.children||[]).forEach(function(c){a.push(c.id);});});return a;}
+function rbFull(){var p={};rbAllIds().forEach(function(id){p[id]={view:true,add:true,edit:true,delete:true};});return p;}
+function rbDefaults(){
+  var none=function(){return {};};
+  var viewOnly=function(ids){var p={};ids.forEach(function(id){p[id]={view:true};});return p;};
+  var crm=['dashboard','prospects','reminders','active','closed','meetings','updates','onboarding','journal','meetingnotes'];
+  var agent={};crm.forEach(function(id){agent[id]={view:true,add:true,edit:true};});
+  var acc={accounts:{view:true}};['acc-dashboard','acc-clients','acc-billing-requests','acc-invoices','acc-payments'].forEach(function(id){acc[id]={view:true,add:true,edit:true};});
+  return {roles:[
+    {id:'r_admin',name:'Admin',desc:'Full access to everything',locked:true,color:RB_COLORS[0],perms:rbFull()},
+    {id:'r_manager',name:'Manager',desc:'Oversees team & pipeline',color:RB_COLORS[1],perms:(function(){var p=rbFull();delete p['usersroles'];delete p['ur-users'];delete p['ur-roles'];return p;})()},
+    {id:'r_agent',name:'Sales Agent',desc:'Works prospects & meetings',color:RB_COLORS[2],perms:agent},
+    {id:'r_accounts',name:'Accounts',desc:'Billing, invoices & payments',color:RB_COLORS[3],perms:acc},
+    {id:'r_viewer',name:'Viewer',desc:'Read-only access',color:RB_COLORS[5],perms:viewOnly(crm)}
+  ],users:[
+    {id:'u_hasnain',name:'Hasnain',email:'',phone:'',roleId:'r_admin',status:'active'},
+    {id:'u_rehman',name:'Rehman',email:'',phone:'',roleId:'r_admin',status:'active'}
+  ]};
+}
+function rbLoad(cb){
+  if(_rbLoaded){cb&&cb();return;}
+  try{var l=JSON.parse(localStorage.getItem('simplied_rbac')||'null');if(l&&l.roles)rbac=l;}catch(e){}
+  if(!rbac.roles.length) rbac=rbDefaults();
+  _rbLoaded=true; cb&&cb();
+  try{
+    if(typeof _sb!=='undefined'&&_sb){
+      _sb.from('settings').select('value').eq('key','rbac').maybeSingle().then(function(res){
+        if(!res.error&&res.data&&res.data.value){
+          try{var v=typeof res.data.value==='string'?JSON.parse(res.data.value):res.data.value;
+            if(v&&v.roles){rbac=v;localStorage.setItem('simplied_rbac',JSON.stringify(rbac));if(curView==='users'||curView==='roles')render();}}catch(e){}
+        }
+      });
+    }
+  }catch(e){}
+}
+function rbSave(msg){
+  localStorage.setItem('simplied_rbac',JSON.stringify(rbac));
+  try{ if(typeof _sbSync==='function') _sbSync(function(){return _sb.from('settings').upsert({key:'rbac',value:JSON.stringify(rbac)},{onConflict:'key'});}); }catch(e){}
+  if(msg) toast('\u2705',msg);
+}
+function rbEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function rbInit(n){return String(n||'?').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();}
+function rbRole(id){return rbac.roles.find(function(r){return r.id===id;});}
+function rbCount(role){var n=0;Object.keys(role.perms||{}).forEach(function(k){if(role.perms[k]&&role.perms[k].view)n++;});return n;}
+
+/* ── Roles & Permissions ── */
+function renderRolesView(c){
+  rbLoad(function(){
+    if(!_rbSel||!rbRole(_rbSel)) _rbSel=rbac.roles[0]&&rbac.roles[0].id;
+    var r=rbRole(_rbSel);
+    var h='<div class="fi-anim"><div class="rb-wrap">';
+    h+='<div class="rb-card"><div class="rb-head"><div><div class="rb-title">Roles</div><div class="rb-sub">'+rbac.roles.length+' roles</div></div>'+
+       '<button class="btn btn-primary btn-sm" onclick="rbRoleModal()">+ New role</button></div><div style="padding:6px 0">';
+    rbac.roles.forEach(function(x){
+      var users=rbac.users.filter(function(u){return u.roleId===x.id;}).length;
+      h+='<div class="rb-role'+(x.id===_rbSel?' on':'')+'" onclick="_rbSel=\''+x.id+'\';render()">'+
+        '<div class="rb-dot" style="background:'+x.color+'">'+rbInit(x.name)+'</div>'+
+        '<div style="flex:1;min-width:0"><div class="rb-role-name">'+rbEsc(x.name)+(x.locked?' <span class="rb-role-meta">(system)</span>':'')+'</div>'+
+        '<div class="rb-role-meta">'+users+' user'+(users!==1?'s':'')+' \u00b7 '+rbCount(x)+' menus</div></div></div>';
+    });
+    h+='</div></div>';
+    if(r){
+      h+='<div class="rb-card"><div class="rb-head"><div><div class="rb-title">'+rbEsc(r.name)+' \u2014 permissions</div><div class="rb-sub">'+rbEsc(r.desc||'Tick what this role can access')+'</div></div>'+
+         '<div style="display:flex;gap:8px">'+
+         (r.locked?'':'<button class="btn btn-ghost btn-sm" onclick="rbRoleModal(\''+r.id+'\')">Rename</button><button class="btn btn-ghost btn-sm" onclick="rbDelRole(\''+r.id+'\')">Delete</button>')+
+         '</div></div><div class="rb-scroll"><table class="rb-table"><thead><tr><th>Menu / Sub-menu</th>';
+      RB_ACTIONS.forEach(function(a){h+='<th>'+a[1]+'<br><input type="checkbox" class="rb-ck" '+(r.locked?'disabled ':'')+'data-colall="'+a[0]+'" onchange="rbCol(\''+a[0]+'\',this.checked)" style="margin-top:6px"></th>';});
+      h+='<th>All</th></tr></thead><tbody>';
+      RB_MENU.forEach(function(m){
+        h+=rbRow(r,m,!!m.children,false);
+        (m.children||[]).forEach(function(ch){h+=rbRow(r,ch,false,true,m.id);});
+      });
+      h+='</tbody></table></div>';
+      h+='<div class="rb-note"><span class="li"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg></span>'+
+         (r.locked?'Admin always has full access and cannot be edited.':'Changes save automatically. Access rules start applying once user sign-in is switched on.')+'</div></div>';
+    }
+    h+='</div></div>';
+    c.innerHTML=h; rbSyncIndeterminate();
+  });
+}
+function rbRow(r,m,isParent,isChild,parentId){
+  var p=(r.perms||{})[m.id]||{}, dis=r.locked?'disabled ':'';
+  var h='<tr class="'+(isParent?'rb-parent':isChild?'rb-child':'')+'">'+'<td>'+rbEsc(m.label)+'</td>';
+  RB_ACTIONS.forEach(function(a){
+    h+='<td><input type="checkbox" class="rb-ck" '+dis+(p[a[0]]?'checked ':'')+'data-id="'+m.id+'" data-act="'+a[0]+'"'+(isParent?' data-parent="1"':'')+(parentId?' data-pid="'+parentId+'"':'')+' onchange="rbTick(\''+m.id+'\',\''+a[0]+'\',this.checked)"></td>';
+  });
+  var all=RB_ACTIONS.every(function(a){return p[a[0]];});
+  h+='<td><input type="checkbox" class="rb-ck" '+dis+(all?'checked ':'')+'data-rowall="'+m.id+'" onchange="rbRowAll(\''+m.id+'\',this.checked)"></td></tr>';
+  return h;
+}
+function rbSet(r,id,act,val){
+  r.perms=r.perms||{}; r.perms[id]=r.perms[id]||{};
+  if(val){ r.perms[id][act]=true; if(act!=='view') r.perms[id].view=true; }
+  else { delete r.perms[id][act]; if(act==='view'){ RB_ACTIONS.forEach(function(a){delete r.perms[id][a[0]];}); } }
+  if(!Object.keys(r.perms[id]).length) delete r.perms[id];
+}
+function rbChildren(id){var m=RB_MENU.find(function(x){return x.id===id;});return m&&m.children?m.children.map(function(c){return c.id;}):[];}
+function rbParentOf(id){var m=RB_MENU.find(function(x){return (x.children||[]).some(function(c){return c.id===id;});});return m&&m.id;}
+function rbTick(id,act,val){
+  var r=rbRole(_rbSel); if(!r||r.locked) return;
+  rbSet(r,id,act,val);
+  rbChildren(id).forEach(function(ch){rbSet(r,ch,act,val);});
+  var pid=rbParentOf(id); if(pid&&val){ rbSet(r,pid,'view',true); if(act!=='view') rbSet(r,pid,act,true); }
+  rbSave(); renderRolesView(document.getElementById('content'));
+}
+function rbRowAll(id,val){
+  var r=rbRole(_rbSel); if(!r||r.locked) return;
+  [id].concat(rbChildren(id)).forEach(function(x){RB_ACTIONS.forEach(function(a){rbSet(r,x,a[0],val);});});
+  var pid=rbParentOf(id); if(pid&&val) rbSet(r,pid,'view',true);
+  rbSave(); renderRolesView(document.getElementById('content'));
+}
+function rbCol(act,val){
+  var r=rbRole(_rbSel); if(!r||r.locked) return;
+  rbAllIds().forEach(function(id){rbSet(r,id,act,val);});
+  rbSave(); renderRolesView(document.getElementById('content'));
+}
+function rbSyncIndeterminate(){
+  var r=rbRole(_rbSel); if(!r) return;
+  RB_ACTIONS.forEach(function(a){
+    var el=document.querySelector('[data-colall="'+a[0]+'"]'); if(!el) return;
+    var ids=rbAllIds(), n=ids.filter(function(id){return r.perms[id]&&r.perms[id][a[0]];}).length;
+    el.checked=n===ids.length; el.indeterminate=n>0&&n<ids.length;
+  });
+  RB_MENU.forEach(function(m){
+    if(!m.children) return;
+    RB_ACTIONS.forEach(function(a){
+      var el=document.querySelector('[data-id="'+m.id+'"][data-act="'+a[0]+'"]'); if(!el) return;
+      var n=m.children.filter(function(ch){return r.perms[ch.id]&&r.perms[ch.id][a[0]];}).length;
+      el.indeterminate=n>0&&n<m.children.length;
+    });
+  });
+}
+function rbModal(title,body,onSave,saveLabel){
+  var ov=document.createElement('div'); ov.className='rb-modal-ov';
+  ov.innerHTML='<div class="rb-modal"><div class="rb-head"><div class="rb-title">'+title+'</div><button class="rb-ib" data-x>\u2715</button></div><div class="rb-body">'+body+'</div>'+
+    '<div class="rb-foot"><button class="btn btn-ghost btn-sm" data-x>Cancel</button><button class="btn btn-primary btn-sm" data-ok>'+(saveLabel||'Save')+'</button></div></div>';
+  document.body.appendChild(ov);
+  var close=function(){ov.remove();};
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-x]'))close();});
+  ov.querySelector('[data-ok]').onclick=function(){ if(onSave(ov)!==false) close(); };
+  var f=ov.querySelector('input,select'); if(f) setTimeout(function(){f.focus();},30);
+}
+function rbRoleModal(id){
+  var r=id?rbRole(id):null;
+  rbModal(r?'Edit role':'New role',
+    '<div><label>Role name</label><input class="rb-in" id="rb-rn" value="'+rbEsc(r?r.name:'')+'" placeholder="e.g. Support Agent"></div>'+
+    '<div><label>Description</label><input class="rb-in" id="rb-rd" value="'+rbEsc(r?r.desc:'')+'" placeholder="What this role is for"></div>'+
+    (r?'':'<div><label>Start from</label><select class="rb-in" id="rb-rc"><option value="">No access (blank)</option>'+rbac.roles.map(function(x){return '<option value="'+x.id+'">Copy of '+rbEsc(x.name)+'</option>';}).join('')+'</select></div>'),
+    function(ov){
+      var n=ov.querySelector('#rb-rn').value.trim(); if(!n){ov.querySelector('#rb-rn').focus();return false;}
+      var d=ov.querySelector('#rb-rd').value.trim();
+      if(r){ r.name=n; r.desc=d; rbSave('Role updated'); }
+      else{
+        var src=ov.querySelector('#rb-rc').value, base=src?JSON.parse(JSON.stringify(rbRole(src).perms||{})):{};
+        var nr={id:'r_'+Date.now(),name:n,desc:d,color:RB_COLORS[rbac.roles.length%RB_COLORS.length],perms:base};
+        rbac.roles.push(nr); _rbSel=nr.id; rbSave('Role created');
+      }
+      render();
+    });
+}
+function rbDelRole(id){
+  var r=rbRole(id); if(!r||r.locked) return;
+  var n=rbac.users.filter(function(u){return u.roleId===id;}).length;
+  if(!confirm('Delete role "'+r.name+'"?'+(n?' '+n+' user(s) will be left without a role.':''))) return;
+  rbac.roles=rbac.roles.filter(function(x){return x.id!==id;});
+  rbac.users.forEach(function(u){if(u.roleId===id)u.roleId='';});
+  _rbSel=null; rbSave('Role deleted'); render();
+}
+
+/* ── Users ── */
+function renderUsersView(c){
+  rbLoad(function(){
+    var q=(window._rbQ||'').toLowerCase();
+    var list=rbac.users.filter(function(u){return !q||(u.name+' '+u.email+' '+u.phone).toLowerCase().indexOf(q)>=0;});
+    var h='<div class="fi-anim"><div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">'+
+      rbStat('Total users',rbac.users.length,'c-blue')+rbStat('Active',rbac.users.filter(function(u){return u.status==='active';}).length,'c-green')+rbStat('Roles',rbac.roles.length,'c-purple')+'</div>';
+    h+='<div class="rb-card"><div class="rb-head"><div><div class="rb-title">Users</div><div class="rb-sub">Add team members and assign each a role</div></div>'+
+      '<div style="display:flex;gap:8px;align-items:center"><input class="rb-in" style="width:220px" placeholder="Search users\u2026" value="'+rbEsc(window._rbQ||'')+'" oninput="window._rbQ=this.value;clearTimeout(window._rbT);window._rbT=setTimeout(function(){render();var i=document.querySelector(\'.rb-card .rb-in\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">'+
+      '<button class="btn btn-primary btn-sm" onclick="rbUserModal()">+ Add user</button></div></div>';
+    h+='<div class="rb-scroll"><table class="rb-table rb-ut"><thead><tr><th>User</th><th>Contact</th><th>Role</th><th>Status</th><th style="text-align:right!important">Actions</th></tr></thead><tbody>';
+    if(!list.length) h+='<tr><td colspan="5" style="text-align:center!important;padding:40px!important;color:var(--text-muted)">No users found</td></tr>';
+    list.forEach(function(u,i){
+      var r=rbRole(u.roleId);
+      h+='<tr><td><span class="rb-av" style="background:'+RB_COLORS[i%RB_COLORS.length]+'">'+rbInit(u.name)+'</span><b style="font-weight:650">'+rbEsc(u.name)+'</b></td>'+
+        '<td style="color:var(--text-secondary)">'+(rbEsc(u.email)||'')+(u.email&&u.phone?'<br>':'')+(rbEsc(u.phone)||'')+(!u.email&&!u.phone?'<span style="color:var(--text-muted)">\u2014</span>':'')+'</td>'+
+        '<td><select class="rb-in" style="width:auto;padding:6px 10px" onchange="rbSetUserRole(\''+u.id+'\',this.value)"><option value="">No role</option>'+
+          rbac.roles.map(function(x){return '<option value="'+x.id+'"'+(x.id===u.roleId?' selected':'')+'>'+rbEsc(x.name)+'</option>';}).join('')+'</select></td>'+
+        '<td>'+(u.status==='active'?'<span class="rb-pill" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0">Active</span>':'<span class="rb-pill" style="background:#f4f5fa;color:#8a8fa8;border-color:#e8e9f2">Inactive</span>')+'</td>'+
+        '<td><div class="rb-actions"><button class="rb-ib" title="Edit" onclick="rbUserModal(\''+u.id+'\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>'+
+        '<button class="rb-ib danger" title="Remove" onclick="rbDelUser(\''+u.id+'\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div></td></tr>';
+    });
+    h+='</tbody></table></div></div></div>';
+    c.innerHTML=h;
+  });
+}
+function rbStat(l,v,cls){return '<div class="stat-card '+cls+'"><div class="stat-label">'+l+'</div><div class="stat-val">'+v+'</div></div>';}
+function rbSetUserRole(uid,rid){var u=rbac.users.find(function(x){return x.id===uid;});if(!u)return;u.roleId=rid;rbSave('Role assigned');}
+function rbUserModal(id){
+  var u=id?rbac.users.find(function(x){return x.id===id;}):null;
+  rbModal(u?'Edit user':'Add user',
+    '<div><label>Full name</label><input class="rb-in" id="rb-un" value="'+rbEsc(u?u.name:'')+'" placeholder="e.g. Ali Raza"></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label>Email</label><input class="rb-in" id="rb-ue" value="'+rbEsc(u?u.email:'')+'" placeholder="name@company.com"></div>'+
+    '<div><label>Phone / WhatsApp</label><input class="rb-in" id="rb-up" value="'+rbEsc(u?u.phone:'')+'" placeholder="+92 300 0000000"></div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label>Role</label><select class="rb-in" id="rb-ur"><option value="">No role</option>'+rbac.roles.map(function(x){return '<option value="'+x.id+'"'+(u&&u.roleId===x.id?' selected':'')+'>'+rbEsc(x.name)+'</option>';}).join('')+'</select></div>'+
+    '<div><label>Status</label><select class="rb-in" id="rb-us"><option value="active"'+(!u||u.status==='active'?' selected':'')+'>Active</option><option value="inactive"'+(u&&u.status!=='active'?' selected':'')+'>Inactive</option></select></div></div>',
+    function(ov){
+      var n=ov.querySelector('#rb-un').value.trim(); if(!n){ov.querySelector('#rb-un').focus();return false;}
+      var d={name:n,email:ov.querySelector('#rb-ue').value.trim(),phone:ov.querySelector('#rb-up').value.trim(),roleId:ov.querySelector('#rb-ur').value,status:ov.querySelector('#rb-us').value};
+      if(u) Object.assign(u,d); else rbac.users.push(Object.assign({id:'u_'+Date.now()},d));
+      rbSave(u?'User updated':'User added'); render();
+    }, u?'Save':'Add user');
+}
+function rbDelUser(id){
+  var u=rbac.users.find(function(x){return x.id===id;}); if(!u) return;
+  if(!confirm('Remove user "'+u.name+'"?')) return;
+  rbac.users=rbac.users.filter(function(x){return x.id!==id;}); rbSave('User removed'); render();
+}
+
+/* ── Sidebar dropdown ── */
+function setUrMenuOpen(open){
+  var par=document.getElementById('ur-parent'), box=document.getElementById('ur-subnav'); if(!par||!box) return;
+  par.classList.toggle('open',open); box.classList.toggle('open',open); par.setAttribute('aria-expanded',open?'true':'false');
+  try{localStorage.setItem('_urMenuOpen',open?'1':'0');}catch(e){}
+}
+function toggleUrMenu(){var b=document.getElementById('ur-subnav');setUrMenuOpen(!(b&&b.classList.contains('open')));}
+function goUR(v){ showView(v, document.getElementById('ur-parent')); }
+function renderUrSubnav(){
+  var box=document.getElementById('ur-subnav'); if(!box) return;
+  var on=(curView==='users'||curView==='roles');
+  var par=document.getElementById('ur-parent'); if(par) par.classList.toggle('active',on);
+  if(on&&!box.classList.contains('open')) setUrMenuOpen(true);
+  else if(!box.dataset.init){box.dataset.init='1';setUrMenuOpen(localStorage.getItem('_urMenuOpen')==='1');}
+  var it=[['users','Users','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],['roles','Roles & Permissions','<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>']];
+  box.innerHTML='<div class="nav-sub-inner">'+it.map(function(x){
+    return '<div class="nav-item nav-subitem'+(curView===x[0]?' sub-active':'')+'" onclick="goUR(\''+x[0]+'\')" title="'+x[1]+'"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+x[2]+'</svg></span><span class="nav-label">'+x[1]+'</span></div>';
+  }).join('')+'</div>';
+}
 </script>
 <style id="line-icons-css">
 .li{display:inline-flex;width:1.05em;height:1.05em;vertical-align:-.16em;flex-shrink:0;line-height:1}
