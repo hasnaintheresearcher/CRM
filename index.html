@@ -2573,7 +2573,10 @@ document.addEventListener('DOMContentLoaded',function(){
 .lg-in{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.10)!important;color:#fff!important}
 .lg-in::placeholder{color:rgba(232,233,245,.38)}
 .lg-in:focus{border-color:rgba(139,123,255,.7)!important;box-shadow:0 0 0 4px rgba(124,108,247,.18)!important;background:rgba(255,255,255,.06)!important}
-.lg-in:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 1000px #1c1e42 inset;caret-color:#fff}
+.lg-in:-webkit-autofill,.lg-in:-webkit-autofill:hover,.lg-in:-webkit-autofill:active{-webkit-text-fill-color:#fff!important;caret-color:#fff;-webkit-box-shadow:0 0 0 1000px #1c1e42 inset!important;box-shadow:0 0 0 1000px #1c1e42 inset!important;transition:background-color 99999s ease-out 0s}
+.lg-in:-webkit-autofill:focus{-webkit-text-fill-color:#fff!important;-webkit-box-shadow:0 0 0 1000px #1f2148 inset,0 0 0 4px rgba(124,108,247,.18)!important;box-shadow:0 0 0 1000px #1f2148 inset,0 0 0 4px rgba(124,108,247,.18)!important}
+.lg-in:focus,.lg-in:active{background-color:rgba(255,255,255,.06)!important;color:#fff!important}
+.lg-in{color-scheme:dark}
 .lg-link{color:#a99cff!important}
 .lg-err{color:#fca5a5!important}.lg-ok{color:#6ee7b7!important}
 .pin-dots .ld{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.18)!important}
