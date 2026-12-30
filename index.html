@@ -2473,6 +2473,7 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;color:var(--text-primary)
     <div class="nav-item" onclick="showView('meetingnotes',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="nav-label">Meeting Notes</span></div>
     <div class="nav-sec">Accounts</div>
     <div class="nav-item" onclick="showView('accounts',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span class="nav-label">Accounts &amp; Billing</span></div>
+    <div id="acct-main-subnav" class="nav-sub"></div>
   </nav>
   
 </aside>
@@ -4835,7 +4836,39 @@ function switchAcctView(v) {
 // SUB-NAV BAR (shown inside accounts section)
 // ══════════════════════════════════════════════════════════
 
+var ACCT_SUB_ICONS={
+  'acc-dashboard':'<path d="M3 3v18h18M8 17V11M13 17V7M18 17v-4"/>',
+  'acc-clients':'<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5"/>',
+  'acc-billing-requests':'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>',
+  'acc-invoices':'<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 9h8M8 13h6"/>',
+  'acc-payments':'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  'acc-users':'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4-6.3"/>',
+  'acc-activity':'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'
+};
+function goAcct(v){
+  _acctView=v;
+  if(typeof curView!=='undefined' && curView==='accounts'){ switchAcctView(v); renderAcctMainSubnav(); }
+  else { showView('accounts', document.querySelector(".nav-item[onclick*=\"'accounts'\"]")); }
+  try{ if(window.innerWidth<=768) closeMobMoreSheet(); }catch(e){}
+}
+function renderAcctMainSubnav(){
+  var box=document.getElementById('acct-main-subnav'); if(!box) return;
+  var a=(typeof acct!=='undefined'&&acct)||{};
+  var brs=a.billingRequests||[], invs=a.invoices||[];
+  var pBR=brs.filter(function(b){return b.status==='pending_technical'||b.status==='pending_accounts';}).length;
+  var pPm=invs.filter(function(i){return i.paymentStatus==='pending';}).length;
+  var items=[['acc-dashboard','Dashboard',0],['acc-clients','Clients',0],['acc-billing-requests','Billing Requests',pBR],['acc-invoices','Invoices',0],['acc-payments','Payments',pPm]];
+  if(!_acctUser||_acctRole==='admin'){ items.push(['acc-users','Users',0]); items.push(['acc-activity','Activity',0]); }
+  var onAcct=(typeof curView!=='undefined'&&curView==='accounts');
+  box.innerHTML=items.map(function(it){
+    var act=onAcct&&(_acctView||'acc-dashboard')===it[0];
+    return '<div class="nav-item nav-subitem'+(act?' sub-active':'')+'" onclick="goAcct(\''+it[0]+'\')" title="'+it[1]+'">'+
+      '<span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ACCT_SUB_ICONS[it[0]]+'</svg></span>'+
+      '<span class="nav-label">'+it[1]+'</span>'+(it[2]>0?'<span class="nav-badge">'+it[2]+'</span>':'')+'</div>';
+  }).join('');
+}
 function acctSubNav() {
+  try{ renderAcctMainSubnav(); }catch(e){}
   var pendingTech = acct.billingRequests.filter(function(b){return b.status==='pending_technical';}).length;
   var pendingAcct = acct.billingRequests.filter(function(b){return b.status==='pending_accounts';}).length;
   var pendingPmt  = acct.invoices.filter(function(i){return i.paymentStatus==='pending';}).length;
@@ -6092,6 +6125,7 @@ function toggleUserStatus(id) {
 // ──────────────────────────────────────────────
 
 function render(){
+  try{ renderAcctMainSubnav(); }catch(e){}
   var c=document.getElementById('content');
   if(curView==='dashboard')renderDash(c);
   else if(curView==='prospects')renderList(c,'all');
@@ -8513,6 +8547,19 @@ console.log('[SimpliEd CRM] Agent Graph loaded. Access via window.CRM_AGENTS');
 .stat-ico .li,.mob-more-ico .li,.jrn-empty-icon .li,.acct-empty-icon .li,.empty-anim .li{width:1em;height:1em}
 .mob-more-ico{color:#fff}
 .mob-nav-item .li{width:22px;height:22px}
+
+/* Accounts sub-menu inside main sidebar */
+.nav-sub{margin:2px 0 8px;position:relative}
+.nav-sub::before{content:'';position:absolute;left:31px;top:4px;bottom:4px;width:1px;background:rgba(255,255,255,.10)}
+.nav-subitem{margin:1px 10px 1px 26px!important;padding:6px 10px!important;font-size:12.5px!important}
+.nav-subitem .nav-icon{width:26px!important;height:26px!important;background:transparent!important;box-shadow:none!important}
+.nav-subitem.sub-active{background:rgba(255,255,255,.09);color:#fff;font-weight:600}
+.nav-subitem.sub-active .nav-icon svg{opacity:1}
+.sidebar.mini .nav-sub::before{display:none}
+.sidebar.mini .nav-subitem{margin:1px 8px!important}
+@media(min-width:769px){
+  .acct-sidenav{display:none!important}
+}
 </style>
 <script>
 /* Line-icon swapper: replaces colourful emoji in rendered text with one consistent outline icon set. */
