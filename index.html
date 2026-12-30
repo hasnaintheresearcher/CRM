@@ -2558,12 +2558,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(sbEl.classList.contains('peek')){ sbEl.classList.remove('peek'); sbMini=true; }  // pin open from a hover-peek
     _t(); try{localStorage.setItem('_sbMini',sbMini?'1':'0');}catch(e){}
   };
-  // hover to expand when collapsed (desktop only)
-  var pt=null;
-  sbEl.addEventListener('mouseenter',function(){ if(!sbMini||window.innerWidth<=768) return; clearTimeout(pt);
-    pt=setTimeout(function(){ sbEl.classList.remove('mini'); sbEl.classList.add('peek'); },120); });
-  sbEl.addEventListener('mouseleave',function(){ clearTimeout(pt);
-    if(sbEl.classList.contains('peek')){ sbEl.classList.remove('peek'); sbEl.classList.add('mini'); } });
+
 });
 </script>
 </head>
