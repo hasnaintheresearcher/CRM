@@ -2466,19 +2466,22 @@ body{font-size:14px;-webkit-font-smoothing:antialiased;color:var(--text-primary)
 /* ═══ WhatsApp Enquiries (screens only, sample data) ═══ */
 var WA_ICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-4.95A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9.5 9.5c.3 1.6 1.4 3.4 3.5 4.5l1.2-1.1 1.8.8v1.4c-3.6.3-7.4-3.3-7.7-7h1.4l.8 1.8z"/></svg>';
 var WA_COLORS=['#6d5ef6','#0ea5e9','#f59e0b','#ef4444','#10b981','#8b5cf6','#ec4899','#14b8a6'];
-var _waSel=null,_waFilter='all',_waQ='';
+var _waSel=null,_waFilter='all',_waQ='',_waScope='mine',_waAs='',_waMember='';
+var WA_AGENTS=[{id:'a_ali',name:'Ali Raza',color:'#0ea5e9'},{id:'a_sara',name:'Sara Khan',color:'#ec4899'},{id:'a_zain',name:'Zain Ahmed',color:'#10b981'}];
+var WA_SLA_MIN=30;
 var WA_DATA=(function(){
   var m=60*1000,h=60*m,d=24*h,now=Date.now();
-  function c(id,name,org,phone,ago,status,unread,msgs){return {id:id,name:name,org:org,phone:phone,ts:now-ago,status:status,unread:unread,msgs:msgs.map(function(x){return {dir:x[0],text:x[1],ts:now-x[2]};})};}
+  function c(id,name,org,phone,ago,status,unread,msgs,who){return {id:id,name:name,org:org,phone:phone,ts:now-ago,status:status,unread:unread,assignee:who||null,log:[],msgs:msgs.map(function(x){return {dir:x[0],text:x[1],ts:now-x[2]};})};}
   return [
-    c('w1','Ayesha Khan','Beaconhouse — Gulshan Campus','+92 300 1234567',4*m,'new',2,[['in','Assalam o Alaikum, we are looking for a school management system for 1,200 students.',6*m],['in','Can you share pricing and a demo slot this week?',4*m]]),
-    c('w2','Imran Siddiqui','The City School — PECHS','+92 321 5558899',38*m,'pending',1,[['in','Do you support fee challans with bank integration?',38*m]]),
-    c('w3','Mrs. Fatima Raza','Roots Millennium','+92 333 7012345',2*h,'replied',0,[['in','Hi, is the timetable module included in the basic plan?',3*h],['out','Yes, timetable is included in all plans. Happy to show you on a quick call.',2.5*h],['in','Great, Thursday 11am works.',2*h]]),
-    c('w4','Usman Ali','Al-Huda Grammar School','+92 345 2223344',5*h,'new',1,[['in','Please call me regarding SimpliEd for our two branches.',5*h]]),
-    c('w5','Sana Mirza','Lahore Grammar — Johar Town','+92 300 9988776',d+2*h,'replied',0,[['in','Can parents get attendance alerts on WhatsApp?',d+3*h],['out','Yes — parents get instant attendance and fee alerts on WhatsApp.',d+2*h]]),
-    c('w6','Bilal Ahmed','Karachi Public School','+92 312 4567890',d+6*h,'pending',0,[['in','Sent you the student data sheet, please check.',d+6*h]]),
-    c('w7','Hina Qureshi','Dawood Public School','+92 322 1112233',2*d,'replied',0,[['in','Thank you for the onboarding session today!',2*d+h],['out','Our pleasure! Reach out anytime.',2*d]]),
-    c('w8','Kamran Sheikh','Bahria College','+92 301 7778899',3*d,'replied',0,[['in','What is the price per student for 3,000 students?',3*d+h],['out','Sharing our volume pricing sheet now.',3*d]])
+    c('w1','Ayesha Khan','Beaconhouse — Gulshan Campus','+92 300 1234567',4*m,'new',2,[['in','Assalam o Alaikum, we are looking for a school management system for 1,200 students.',6*m],['in','Can you share pricing and a demo slot this week?',4*m]],'a_ali'),
+    c('w2','Imran Siddiqui','The City School — PECHS','+92 321 5558899',38*m,'pending',1,[['in','Do you support fee challans with bank integration?',38*m]],'a_sara'),
+    c('w3','Mrs. Fatima Raza','Roots Millennium','+92 333 7012345',2*h,'replied',0,[['in','Hi, is the timetable module included in the basic plan?',3*h],['out','Yes, timetable is included in all plans. Happy to show you on a quick call.',2.5*h],['in','Great, Thursday 11am works.',2*h]],'a_ali'),
+    c('w4','Usman Ali','Al-Huda Grammar School','+92 345 2223344',5*h,'new',1,[['in','Please call me regarding SimpliEd for our two branches.',5*h]],null),
+    c('w5','Sana Mirza','Lahore Grammar — Johar Town','+92 300 9988776',d+2*h,'replied',0,[['in','Can parents get attendance alerts on WhatsApp?',d+3*h],['out','Yes — parents get instant attendance and fee alerts on WhatsApp.',d+2*h]],'a_zain'),
+    c('w6','Bilal Ahmed','Karachi Public School','+92 312 4567890',d+6*h,'pending',0,[['in','Sent you the student data sheet, please check.',d+6*h]],'a_sara'),
+    c('w7','Hina Qureshi','Dawood Public School','+92 322 1112233',2*d,'replied',0,[['in','Thank you for the onboarding session today!',2*d+h],['out','Our pleasure! Reach out anytime.',2*d]],'a_zain'),
+    c('w9','Nadia Hussain','Generation’s School','+92 333 4445566',12*m,'new',1,[['in','Hello, we want to switch from our current system before the new session.',12*m]],null),
+    c('w8','Kamran Sheikh','Bahria College','+92 301 7778899',3*d,'replied',0,[['in','What is the price per student for 3,000 students?',3*d+h],['out','Sharing our volume pricing sheet now.',3*d]],'a_ali')
   ];
 })();
 function waEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -2491,30 +2494,56 @@ function waAgo(ts){
   var y=new Date(t); y.setDate(t.getDate()-1); if(d.toDateString()===y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 }
+function waAgent(id){return WA_AGENTS.find(function(a){return a.id===id;})||null;}
+function waMe(){ if(_waAs) return _waAs; var n=(typeof _crmUser!=='undefined'&&_crmUser&&_crmUser.name)||''; var a=WA_AGENTS.find(function(x){return x.name.toLowerCase()===n.toLowerCase();}); return a?a.id:''; }
+function waIsSup(){ if(_waAs) return false; try{ return crmCan('wa-all'); }catch(e){ return true; } }
+function waCanUnassigned(){ if(_waAs) return true; try{ return crmCan('wa-unassigned')||crmCan('wa-all'); }catch(e){ return true; } }
+function waVisible(){ var me=waMe(), sup=waIsSup(), un=waCanUnassigned();
+  return WA_DATA.filter(function(c){ return sup||(me&&c.assignee===me)||(un&&!c.assignee); }); }
+function waOverdue(c){ var l=c.msgs[c.msgs.length-1]; if(l.dir!=='in') return 0; var mins=Math.floor((Date.now()-l.ts)/60000); return mins>=WA_SLA_MIN?mins:0; }
+function waDur(m){ return m<60?m+'m':m<1440?Math.floor(m/60)+'h '+(m%60)+'m':Math.floor(m/1440)+'d'; }
+function waWhoHTML(c){ var a=waAgent(c.assignee); return a?'<span class="wa-who"><i style="background:'+a.color+'">'+waInit(a.name)+'</i>'+waEsc(a.name.split(' ')[0])+'</span>':'<span class="wa-who none">Unassigned</span>'; }
 function waLast(c){return c.msgs[c.msgs.length-1];}
-function waUnreadTotal(){return WA_DATA.reduce(function(a,c){return a+(c.unread||0);},0);}
+function waUnreadTotal(){return waVisible().reduce(function(a,c){return a+(c.unread||0);},0);}
 function waRowHTML(c,opts){
   var l=waLast(c), sel=opts&&opts.sel;
   return '<div class="wa-row'+(c.unread?' unread':'')+(sel?' sel':'')+'" onclick="'+(opts&&opts.page?'waOpen(\''+c.id+'\')':'waGo(\''+c.id+'\')')+'">'+
     '<div class="wa-av" style="background:'+waColor(c.id)+'">'+waEsc(waInit(c.name))+'</div>'+
     '<div class="wa-main"><div class="wa-top"><span class="wa-name">'+waEsc(c.name)+'</span><span class="wa-org">'+waEsc(c.org)+'</span><span class="wa-time">'+waAgo(l.ts)+'</span></div>'+
     '<div class="wa-msg"><span class="wa-txt">'+(l.dir==='out'?'You: ':'')+waEsc(l.text)+'</span>'+
-    (c.unread?'<span class="wa-dot">'+c.unread+'</span>':'<span class="wa-tag '+c.status+'">'+({new:'New',pending:'Pending',replied:'Replied'}[c.status])+'</span>')+'</div></div></div>';
+    (c.unread?'<span class="wa-dot">'+c.unread+'</span>':'<span class="wa-tag '+c.status+'">'+({new:'New',pending:'Pending',replied:'Replied'}[c.status])+'</span>')+'</div>'+
+    '<div class="wa-msg" style="margin-top:5px">'+waWhoHTML(c)+(waOverdue(c)?'<span class="wa-tag wa-over" style="margin-left:auto">Overdue · '+waDur(waOverdue(c))+'</span>':'')+'</div></div></div>';
 }
 function waDashCard(){
-  var list=WA_DATA.slice().sort(function(a,b){return waLast(b).ts-waLast(a).ts;}).slice(0,5), u=waUnreadTotal();
+  var list=waVisible().sort(function(a,b){return waLast(b).ts-waLast(a).ts;}).slice(0,5), u=waUnreadTotal();
   return '<div class="section-card wa-card">'+
     '<div class="section-head"><span class="section-title"><span class="wa-ico">'+WA_ICON+'</span>WhatsApp Enquiries'+(u?' <span class="section-count">'+u+' new</span>':'')+'</span>'+
     '<span style="display:flex;align-items:center;gap:8px"><span class="wa-demo">Sample data</span><button class="btn btn-ghost btn-sm" onclick="waGo()">See all →</button></span></div>'+
-    '<div class="wa-mini">'+list.map(function(c){return waRowHTML(c);}).join('')+'</div></div>';
+    '<div class="wa-mini">'+(list.length?list.map(function(c){return waRowHTML(c);}).join(''):'<div class="wa-empty">No enquiries assigned to you.</div>')+'</div></div>';
 }
 function waGo(id){ if(id) _waSel=id; var n=document.querySelector('.nav-item[onclick^="showView(\'whatsapp\'"]'); showView('whatsapp',n); }
 function waOpen(id){ _waSel=id; var c=WA_DATA.find(function(x){return x.id===id;}); if(c) c.unread=0; render(); waBadge(); }
+function waAssign(id,agent){
+  var c=WA_DATA.find(function(x){return x.id===id;}); if(!c) return;
+  var by=_waAs?(waAgent(_waAs)||{}).name:((typeof _crmUser!=='undefined'&&_crmUser&&_crmUser.name)||'Admin');
+  var a=waAgent(agent); c.assignee=agent||null;
+  c.log.push({ts:Date.now(),text:a?('Assigned to '+a.name+' by '+by):('Moved to Unassigned by '+by)});
+  try{toast('\u2713',a?('Assigned to '+a.name):'Moved to Unassigned');}catch(e){}
+  render(); waBadge();
+}
+function waSetScope(s){ _waScope=s; _waMember=''; render(); }
+function waSetMember(id){ _waMember=_waMember===id?'':id; _waScope='all'; render(); }
+function waViewAs(v){ _waAs=v; _waScope=v?'mine':(waIsSupReal()?'all':'mine'); _waMember=''; _waSel=null; render(); waBadge(); }
+function waIsSupReal(){ try{ return crmCan('wa-all'); }catch(e){ return true; } }
 function waSetFilter(f){ _waFilter=f; render(); }
 function waSearch(v){ _waQ=v; var b=document.getElementById('wa-list-body'); if(b) b.innerHTML=waListHTML(); }
 function waListHTML(){
   var q=_waQ.trim().toLowerCase();
-  var list=WA_DATA.filter(function(c){
+  var me=waMe(), sup=waIsSup();
+  var list=waVisible().filter(function(c){
+    if(_waScope==='mine'&&c.assignee!==me) return false;
+    if(_waScope==='unassigned'&&c.assignee) return false;
+    if(_waScope==='all'&&_waMember&&c.assignee!==_waMember) return false;
     if(_waFilter==='unread'&&!c.unread) return false;
     if(_waFilter==='pending'&&c.status==='replied') return false;
     if(_waFilter==='replied'&&c.status!=='replied') return false;
@@ -2525,34 +2554,51 @@ function waListHTML(){
 function waThreadHTML(){
   var c=WA_DATA.find(function(x){return x.id===_waSel;});
   if(!c) return '<div class="wa-thread"><div class="wa-empty" style="margin:auto"><span class="wa-ico" style="width:44px;height:44px;border-radius:14px;margin-bottom:10px">'+WA_ICON+'</span><div style="font-weight:650;color:#1b1d33;margin-bottom:4px">Select a conversation</div>Choose an enquiry on the left to read the messages.</div></div>';
-  var body='',lastDay='';
-  c.msgs.forEach(function(m){
+  var body='',lastDay='', items=c.msgs.map(function(m){return {k:'m',m:m,ts:m.ts};}).concat(c.log.map(function(l){return {k:'l',l:l,ts:l.ts};})).sort(function(a,b){return a.ts-b.ts;});
+  var ctl='';
+  if(waIsSup()) ctl='<div class="wa-assign"><span style="font-size:12px;color:#8a8fa8">Assigned to</span><select onchange="waAssign(\''+c.id+'\',this.value)"><option value="">Unassigned</option>'+WA_AGENTS.map(function(a){return '<option value="'+a.id+'"'+(c.assignee===a.id?' selected':'')+'>'+waEsc(a.name)+'</option>';}).join('')+'</select></div>';
+  else if(!c.assignee&&waMe()) ctl='<div class="wa-assign"><button class="btn btn-primary btn-sm" onclick="waAssign(\''+c.id+'\',\''+waMe()+'\')">Assign to me</button></div>';
+  else ctl='<div class="wa-assign">'+waWhoHTML(c)+'</div>';
+  items.forEach(function(it){ if(it.k==='l'){ body+='<div class="wa-sys">'+waEsc(it.l.text)+' · '+waClock(it.l.ts)+'</div>'; return; } var m=it.m;
     var d=new Date(m.ts).toDateString(); if(d!==lastDay){ lastDay=d; var t=new Date(); var lbl=d===t.toDateString()?'Today':(function(){var y=new Date(t);y.setDate(t.getDate()-1);return d===y.toDateString()?'Yesterday':new Date(m.ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});})(); body+='<div class="wa-day">'+lbl+'</div>'; }
     body+='<div class="wa-b '+m.dir+'">'+waEsc(m.text)+'<small>'+waClock(m.ts)+'</small></div>';
   });
+  if(waOverdue(c)) body+='<div class="wa-sys" style="background:#fef2f2;color:#dc2626">No reply for '+waDur(waOverdue(c))+' · over the '+WA_SLA_MIN+'-minute target</div>';
   return '<div class="wa-thread">'+
     '<div class="wa-th-head"><div class="wa-av" style="background:'+waColor(c.id)+'">'+waEsc(waInit(c.name))+'</div>'+
       '<div style="min-width:0"><div class="wa-name">'+waEsc(c.name)+'</div><div class="wa-org">'+waEsc(c.org)+' · '+waEsc(c.phone)+'</div></div>'+
-      '<span class="wa-tag '+c.status+'" style="margin-left:auto">'+({new:'New',pending:'Pending',replied:'Replied'}[c.status])+'</span></div>'+
+      ctl+'</div>'+
     '<div class="wa-th-body">'+body+'</div>'+
     '<div class="wa-reply"><input placeholder="Replies will be available once WhatsApp is connected" disabled><button class="btn btn-primary btn-sm" disabled>Send</button></div>'+
   '</div>';
 }
 function renderWhatsapp(c){
-  if(_waSel){ var _cs=WA_DATA.find(function(x){return x.id===_waSel;}); if(_cs&&_cs.unread){ _cs.unread=0; setTimeout(waBadge,0); } }
-  var total=WA_DATA.length,u=waUnreadTotal(),pend=WA_DATA.filter(function(x){return x.status!=='replied';}).length;
-  var today=WA_DATA.filter(function(x){return new Date(waLast(x).ts).toDateString()===new Date().toDateString();}).length;
+  var _V=waVisible(), total=_V.length,u=waUnreadTotal(),pend=_V.filter(function(x){return x.status!=='replied';}).length;
+  var today=_V.filter(function(x){return new Date(waLast(x).ts).toDateString()===new Date().toDateString();}).length;
   var tab=function(k,l){return '<button class="wa-tab'+(_waFilter===k?' on':'')+'" onclick="waSetFilter(\''+k+'\')">'+l+'</button>';};
+  var sup=waIsSup(), me=waMe(), vis=waVisible();
+  if(_waScope==='all'&&!sup) _waScope='mine';
+  if(_waScope==='mine'&&!me&&sup) _waScope='all';
+  var cnt={mine:vis.filter(function(x){return me&&x.assignee===me;}).length, unassigned:vis.filter(function(x){return !x.assignee;}).length, all:vis.length};
+  var sc=function(k,l){return '<button class="'+(_waScope===k?'on':'')+'" onclick="waSetScope(\''+k+'\')">'+l+' <span class="n">'+cnt[k]+'</span></button>';};
+  var scope='<div class="wa-scope">'+(me?sc('mine','Mine'):'')+(waCanUnassigned()?sc('unassigned','Unassigned'):'')+(sup?sc('all','All'):'')+'</div>';
+  var team=sup?'<div class="wa-team">'+WA_AGENTS.map(function(a){var mine=WA_DATA.filter(function(x){return x.assignee===a.id;}); var open=mine.filter(function(x){return x.status!=='replied';}).length, over=mine.filter(waOverdue).length;
+      return '<div class="wa-mem'+(_waMember===a.id?' on':'')+'" onclick="waSetMember(\''+a.id+'\')"><span class="wa-av" style="width:34px;height:34px;font-size:12px;background:'+a.color+'">'+waInit(a.name)+'</span><div><b>'+waEsc(a.name)+'</b><span>'+mine.length+' chats · '+open+' open'+(over?' · <em style="color:#dc2626;font-style:normal">'+over+' overdue</em>':'')+'</span></div></div>';}).join('')+
+      '<div class="wa-mem" style="cursor:default"><span class="wa-av" style="width:34px;height:34px;font-size:12px;background:#f59e0b">?</span><div><b>Unassigned</b><span>'+WA_DATA.filter(function(x){return !x.assignee;}).length+' waiting for an owner</span></div></div></div>':'';
+  var isAdminReal=waIsSupReal();
+  var viewas=isAdminReal?'<div class="wa-viewas">Preview as<select onchange="waViewAs(this.value)"><option value="">Manager (all chats)</option>'+WA_AGENTS.map(function(a){return '<option value="'+a.id+'"'+(_waAs===a.id?' selected':'')+'>'+waEsc(a.name)+' (agent)</option>';}).join('')+'</select></div>':'';
   c.innerHTML='<div class="fi-anim">'+
     '<div class="wa-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Preview with sample conversations. Live messages will appear here once your WhatsApp number is connected.</div>'+
+    '<div class="wa-toolbar"><span style="font-size:12.5px;color:#5d6178">'+(_waAs?'Showing what <b>'+waEsc(waAgent(_waAs).name)+'</b> sees: only their chats and the Unassigned queue.':sup?'You can see every chat. Click a team member to filter.':'You see chats assigned to you and the Unassigned queue.')+'</span>'+viewas+'</div>'+
+    team+
     '<div class="stats-grid">'+
       '<div class="stat-card"><div class="stat-lbl">Conversations</div><div class="stat-val">'+total+'</div><div class="stat-sub">All enquiries</div></div>'+
       '<div class="stat-card"><div class="stat-lbl">Unread</div><div class="stat-val">'+u+'</div><div class="stat-sub">Messages waiting</div></div>'+
       '<div class="stat-card"><div class="stat-lbl">Awaiting reply</div><div class="stat-val">'+pend+'</div><div class="stat-sub">New or pending</div></div>'+
-      '<div class="stat-card"><div class="stat-lbl">Today</div><div class="stat-val">'+today+'</div><div class="stat-sub">Active conversations</div></div>'+
+      '<div class="stat-card"><div class="stat-lbl">Overdue</div><div class="stat-val">'+_V.filter(waOverdue).length+'</div><div class="stat-sub">No reply in '+WA_SLA_MIN+'+ min</div></div>'+
     '</div>'+
     '<div class="wa-page">'+
-      '<div class="wa-list"><div class="wa-list-head"><input class="wa-search" placeholder="Search name, school, number or message…" value="'+waEsc(_waQ)+'" oninput="waSearch(this.value)">'+
+      '<div class="wa-list"><div class="wa-list-head">'+scope+'<input class="wa-search" placeholder="Search name, school, number or message…" value="'+waEsc(_waQ)+'" oninput="waSearch(this.value)">'+
         '<div class="wa-tabs">'+tab('all','All')+tab('unread','Unread')+tab('pending','Awaiting reply')+tab('replied','Replied')+'</div></div>'+
         '<div class="wa-list-body" id="wa-list-body">'+waListHTML()+'</div></div>'+
       waThreadHTML()+
@@ -2735,6 +2781,26 @@ document.addEventListener('DOMContentLoaded',function(){
 .wa-reply input{flex:1;padding:10px 12px;border:1px solid #e4e6ef;border-radius:10px;font:inherit;font-size:13px}
 .wa-empty{padding:40px 20px;text-align:center;color:#8a8fa8;font-size:13px}
 .wa-note{display:flex;align-items:center;gap:8px;font-size:12px;color:#8a6d1f;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;margin-bottom:14px}
+.wa-scope{display:flex;gap:4px;background:#f3f4f8;border-radius:11px;padding:3px}
+.wa-scope button{flex:1;border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:650;color:#5d6178;padding:7px 8px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.wa-scope button.on{background:#fff;color:#1b1d33;box-shadow:0 1px 3px rgba(17,19,39,.1)}
+.wa-scope .n{font-size:10.5px;background:#e4e6ef;color:#5d6178;border-radius:999px;padding:1px 6px}
+.wa-scope button.on .n{background:#5b4cf0;color:#fff}
+.wa-who{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#5d6178;white-space:nowrap}
+.wa-who i{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:8.5px;font-weight:700}
+.wa-who.none{color:#c2410c}
+.wa-over{background:#fef2f2;color:#dc2626}
+.wa-sys{align-self:center;font-size:11.5px;color:#6b7086;background:#eef0f6;border-radius:8px;padding:5px 10px;margin:2px 0}
+.wa-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.wa-mem{background:#fff;border:1px solid #eceef4;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.wa-mem:hover{border-color:#d9d5ff;box-shadow:0 4px 14px -6px rgba(91,76,240,.25)}
+.wa-mem.on{border-color:#5b4cf0;box-shadow:0 0 0 3px rgba(91,76,240,.12)}
+.wa-mem b{font-size:13px;color:#1b1d33;display:block}.wa-mem span{font-size:11.5px;color:#8a8fa8}
+.wa-assign{display:flex;align-items:center;gap:8px;margin-left:auto}
+.wa-assign select{padding:7px 10px;border:1px solid #e4e6ef;border-radius:9px;font:inherit;font-size:12.5px;background:#fff}
+.wa-viewas{display:flex;align-items:center;gap:8px;font-size:12px;color:#5d6178;margin-left:auto}
+.wa-viewas select{padding:6px 10px;border:1px solid #e4e6ef;border-radius:9px;font:inherit;font-size:12.5px;background:#fff}
+.wa-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 @media(max-width:900px){.wa-page{grid-template-columns:1fr}.wa-thread{min-height:380px}}
 </style>
 </head>
@@ -8945,7 +9011,8 @@ console.log('[SimpliEd CRM] Agent Graph loaded. Access via window.CRM_AGENTS');
 var RB_ACTIONS=[['view','View'],['add','Add'],['edit','Edit'],['delete','Delete']];
 var RB_MENU=[
   {id:'dashboard',label:'Dashboard'},
-  {id:'whatsapp',label:'WhatsApp Enquiries'},
+  {id:'whatsapp',label:'WhatsApp Enquiries',children:[
+    {id:'wa-own',label:'My assigned chats'},{id:'wa-unassigned',label:'Unassigned queue'},{id:'wa-all',label:'All chats (supervisor)'}]},
   {id:'prospects',label:'All Prospects'},
   {id:'reminders',label:'Reminders'},
   {id:'active',label:'Active Leads'},
