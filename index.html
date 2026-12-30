@@ -946,7 +946,9 @@ nav.nav { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transpar
   flex-direction: column; align-items: center; justify-content: center;
   background: var(--bg);
 }
+#welcome-lottie-box{width:min(360px,70vw);height:min(360px,70vw);opacity:0;transform:scale(.6);transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
 #welcome-lottie-overlay {
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   position: fixed; inset: 0; z-index: 10000;
   display: none;
   align-items: center; justify-content: center;
@@ -3591,7 +3593,7 @@ function showWelcomeLottie() {
   if (!overlay || !box) return;
 
   // Show element
-  overlay.style.display = 'block';
+  overlay.style.display = 'flex';
 
   // Init lottie
   if (window.lottie && !_welcomeAnim) {
@@ -8908,6 +8910,7 @@ function renderUrSubnav(){
 #lg-pin-mode{display:none}
 .login-card.pin-mode #lg-pin-mode{display:block}
 .login-card.pin-mode #lg-email-mode{display:none}
+.perms-pending .sidebar .nav-item,.perms-pending .sidebar .nav-sec,.perms-pending .sidebar .nav-sub,.perms-pending .mob-nav-item,.perms-pending .topbar-btn-add,.perms-pending .topbar-btn-meeting{visibility:hidden}
 .crm-noaccess{max-width:420px;margin:60px auto;text-align:center;color:#8a8fa8}
 </style>
 <script>
@@ -8963,6 +8966,7 @@ function lgSubmit(ev){
       localStorage.setItem(_s5e,'1');
       sessionStorage.setItem('_cUser',res.user.name); _currentUser=res.user.name;
       btn.disabled=false; btn.textContent='Sign in';
+      crmApplyPerms(); document.body.classList.remove('perms-pending');
       crmEnterApp('Welcome Back, '+res.user.name);
     });
   });
@@ -9083,6 +9087,7 @@ function crmApplyPerms(){
     }
   });
   if(isAuthed()&&localStorage.getItem('crm_auth_mode')==='email'){
+    document.body.classList.add('perms-pending');
     sb.auth.getSession().then(function(r){
       var s=r.data&&r.data.session;
       if(!s){ localStorage.removeItem(_s5e); localStorage.removeItem('crm_auth_mode'); location.reload(); return; }
@@ -9091,7 +9096,7 @@ function crmApplyPerms(){
         if(res.err){ sb.auth.signOut().then(function(){ localStorage.removeItem(_s5e); localStorage.removeItem('crm_auth_mode'); alert(res.err); location.reload(); }); return; }
         _crmUser={name:res.user.name,email:res.user.email,roleId:res.user.roleId};
         sessionStorage.setItem('_cUser',res.user.name); _currentUser=res.user.name;
-        crmApplyPerms(); try{ if(!crmCan(curView)) showView(crmFirstAllowed()); else render(); }catch(e){}
+        crmApplyPerms(); document.body.classList.remove('perms-pending'); try{ if(!crmCan(curView)) showView(crmFirstAllowed()); else render(); }catch(e){}
       });
     });
   } else if(isAuthed()){ try{ rbLoad(function(){ crmApplyPerms(); }); }catch(e){} }
@@ -9128,7 +9133,7 @@ function crmCreateLogin(email,password){
 .sidebar.mini .nav-chev{display:none}
 
 .nav-sub{margin:2px 0 8px;position:relative}
-.nav-sub::before{content:'';position:absolute;left:31px;top:4px;bottom:4px;width:1px;background:rgba(255,255,255,.10)}
+.nav-sub::before{display:none}
 .nav-subitem{margin:1px 10px 1px 26px!important;padding:6px 10px!important;font-size:12.5px!important}
 .nav-subitem .nav-icon{width:26px!important;height:26px!important;background:transparent!important;box-shadow:none!important}
 .nav-subitem.sub-active{background:rgba(255,255,255,.09);color:#fff;font-weight:600}
