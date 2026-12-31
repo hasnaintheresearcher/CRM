@@ -2949,6 +2949,58 @@ function renderAppReviews(c){
    '<div class="dm-card">'+rows+'</div></div>';
 }
 </script>
+<script>
+/* ═══ Client Health Check (screens, sample data) ═══ */
+var HC=(function(){
+  var k='simplied_health_sample';
+  try{var s=JSON.parse(localStorage.getItem(k));if(s&&s.length)return s;}catch(e){}
+  function c(id,school,cp,agent,st,note,sev){return {id:id,school:school,cp:cp,agent:agent,status:st,note:note||'',sev:sev||'',owner:''};}
+  return [
+    c('h1','Beaconhouse — Gulshan Campus','Ayesha Khan','a_zain','ok','Everything running smoothly; teachers using attendance daily.'),
+    c('h2','The City School — PECHS','Imran Siddiqui','a_sara','issue','Fee challan PDF shows wrong due date for Grade 5.','High'),
+    c('h3','Roots Millennium','Mrs. Fatima Raza','a_ali','ok','Happy with results module.'),
+    c('h4','Al-Huda Grammar School','Usman Ali','a_ali','due'),
+    c('h5','Generation\u2019s School','Nadia Hussain','a_sara','due'),
+    c('h6','Lyceum Karachi','Kamran Ahmed','a_zain','over'),
+    c('h7','Happy Home School','Sana Javed','a_ali','issue','Parents not receiving SMS alerts since Friday.','Medium'),
+    c('h8','Foundation Public School','Rizwan Shah','a_zain','ok','No issues reported.')
+  ];
+})();
+function hcSave(){try{localStorage.setItem('simplied_health_sample',JSON.stringify(HC));}catch(e){}}
+function hcE(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function hcAg(id){var a=(typeof WA_AGENTS!=='undefined'?WA_AGENTS:[]).find(function(x){return x.id===id;});return a?a.name:'\u2014';}
+function hcMonday(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function hcStats(){var n=function(s){return HC.filter(function(h){return h.status===s;}).length;};return {ok:n('ok'),issue:n('issue'),due:n('due'),over:n('over'),done:n('ok')+n('issue'),tot:HC.length};}
+function hcGo(){var n=document.querySelector('.nav-item[onclick^="showView(\'health\'"]');showView('health',n);}
+function hcOk(id){var h=HC.find(function(x){return x.id===id;});h.status='ok';h.note=h.note||'Client confirmed everything is working fine.';hcSave();render();try{toast('\u2713','Marked all good');}catch(e){}}
+function hcIssue(id){
+  var h=HC.find(function(x){return x.id===id;}), ag=(typeof WA_AGENTS!=='undefined'?WA_AGENTS:[]);
+  Swal.fire({title:'Report an issue',html:'<div style="text-align:left;font-size:13px">'+hcE(h.school)+'<br><br><label>What problem is the client facing?</label><textarea id="hc-n" class="swal2-textarea" style="margin:6px 0 10px;width:100%">'+hcE(h.status==='issue'?h.note:'')+'</textarea><label>Severity</label><select id="hc-s" class="swal2-select" style="margin:6px 0 10px;width:100%"><option>Low</option><option selected>Medium</option><option>High</option></select><label>Owner to resolve</label><select id="hc-o" class="swal2-select" style="margin:6px 0;width:100%">'+ag.map(function(a){return '<option value="'+a.id+'">'+hcE(a.name)+'</option>';}).join('')+'</select></div>',
+    showCancelButton:true,confirmButtonText:'Save issue',confirmButtonColor:'#5b4cf0',
+    preConfirm:function(){var n=document.getElementById('hc-n').value.trim();if(!n){Swal.showValidationMessage('Please describe the problem');return false;}return {n:n,s:document.getElementById('hc-s').value,o:document.getElementById('hc-o').value};}
+  }).then(function(r){if(!r.isConfirmed)return;h.status='issue';h.note=r.value.n;h.sev=r.value.s;h.owner=r.value.o;hcSave();render();});
+}
+function hcDashCard(){
+  var s=hcStats(), el=document.createElement('div'); el.className='section-card';
+  el.innerHTML='<div class="section-head"><span class="section-title">Health Check</span><button class="btn btn-ghost btn-sm" onclick="hcGo()">Open \u2192</button></div>'+
+   '<div class="dv2-demo"><div><b>'+s.done+'<span style="font-size:12px"> / '+s.tot+'</span></b><span>Checked this week</span></div><div><b style="color:#0f8a57">'+s.ok+'</b><span>All good</span></div>'+
+   '<div><b style="color:#c0392b">'+s.issue+'</b><span>Issues raised</span></div><div><b style="color:'+(s.over?'#c0392b':'#1b1d33')+'">'+(s.due+s.over)+'</b><span>Pending'+(s.over?' ('+s.over+' overdue)':'')+'</span></div></div>';
+  return el;
+}
+function renderHealth(c){
+  var s=hcStats(), m=hcMonday(), lbl={ok:'All good',issue:'Has issue',due:'Due today',over:'Overdue'};
+  var ord={over:0,issue:1,due:2,ok:3}, list=HC.slice().sort(function(a,b){return ord[a.status]-ord[b.status];});
+  c.innerHTML='<div class="fi-anim">'+
+   '<div class="wa-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Preview with sample clients. Every Monday each agent asks their clients if anything is wrong with the system and records the answer here.</div>'+
+   '<div class="hc-wk"><span>Week of <b>'+m.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</b> (Monday check-in)</span><span>'+Math.round(s.done/s.tot*100)+'% complete</span></div>'+
+   '<div class="hc-k"><div class="p"><b>'+s.done+' / '+s.tot+'</b><span>Checked</span></div><div class="g"><b>'+s.ok+'</b><span>All good</span></div><div class="r"><b>'+s.issue+'</b><span>Facing issues</span></div><div class="a"><b>'+(s.due+s.over)+'</b><span>Pending'+(s.over?' \u00b7 '+s.over+' overdue':'')+'</span></div></div>'+
+   '<div class="dm-card">'+list.map(function(h){
+     var note=h.status==='ok'||h.status==='issue'?'<div class="hc-note">'+hcE(h.note)+(h.status==='issue'?'<br><i>'+h.sev+' severity'+(h.owner?' \u00b7 owner '+hcE(hcAg(h.owner)):'')+'</i>':'')+'</div>':'<div class="hc-note"><i>Not asked yet</i></div>';
+     return '<div class="hc-row"><div><b>'+hcE(h.school)+'</b><small>'+hcE(h.cp)+' \u00b7 agent '+hcE(hcAg(h.agent))+'</small></div><div><span class="hc-st '+h.status+'">'+lbl[h.status]+'</span></div>'+note+
+      '<div class="hc-act"><button class="btn btn-ghost btn-sm" onclick="hcOk(\''+h.id+'\')">All good</button><button class="btn btn-ghost btn-sm" style="color:#c0392b" onclick="hcIssue(\''+h.id+'\')">Has an issue</button></div></div>';
+   }).join('')+'</div></div>';
+}
+</script>
 <style id="line-icons-css">
 .li{display:inline-flex;width:1.05em;height:1.05em;vertical-align:-.16em;flex-shrink:0;line-height:1}
 .li svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -3315,7 +3367,7 @@ document.addEventListener('DOMContentLoaded',function(){
 .dv2-a{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:stretch}
 .dv2-col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .dv2-col>.section-card{flex:none}.dv2-col>.section-card:last-child{flex:1}
-.dv2-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.dv2-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
 .dv2 #d-mtglist{max-height:260px!important}
 .dv2 #d-remlist{max-height:180px!important}
 .dv2 #d-onblist{max-height:240px!important}
@@ -3465,6 +3517,25 @@ th,td{vertical-align:middle!important}
 .section-head{min-height:58px!important;padding:12px 0!important;margin:0 0 14px!important;box-sizing:border-box;align-items:center!important}
 .section-head>*,.section-title{align-self:center!important}
 </style>
+<style id="hc-css">
+.hc-k{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.hc-k div{background:#fff;border:1px solid #eceef4;border-radius:14px;padding:14px 16px;text-align:center}
+.hc-k b{display:block;font-size:26px;color:#1b1d33;line-height:1.1}.hc-k span{font-size:12px;color:#8a8fa8}
+.hc-k .g{background:#eefbf5;border-color:#cdf1e0}.hc-k .g b{color:#0f8a57}
+.hc-k .r{background:#fdf1f1;border-color:#f6d3d3}.hc-k .r b{color:#c0392b}
+.hc-k .a{background:#fff8ea;border-color:#fde9c2}.hc-k .a b{color:#b77708}
+.hc-k .p{background:#f4f2ff;border-color:#e6e1ff}.hc-k .p b{color:#4c3fd1}
+.hc-row{display:grid;grid-template-columns:1.4fr 1fr 1.2fr auto;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid #f4f5f8}
+.hc-row:last-child{border-bottom:0}
+.hc-row b{font-size:13.5px;color:#1b1d33}.hc-row small{display:block;font-size:11.5px;color:#8a8fa8;margin-top:2px}
+.hc-st{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+.hc-st.ok{background:#e7f9f1;color:#0f8a57}.hc-st.issue{background:#fdeaea;color:#c0392b}.hc-st.due{background:#fff5e0;color:#b77708}.hc-st.over{background:#fdeaea;color:#c0392b}
+.hc-act{display:flex;gap:6px;justify-content:flex-end}
+.hc-note{font-size:12.5px;color:#4b4f66}
+.hc-note i{font-style:normal;color:#8a8fa8}
+.hc-wk{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px;color:#5d6178}
+@media(max-width:900px){.hc-row{grid-template-columns:1fr}.hc-k{grid-template-columns:1fr 1fr}.hc-act{justify-content:flex-start}}
+</style>
 </head>
 <body>
 
@@ -3569,6 +3640,7 @@ th,td{vertical-align:middle!important}
     <div class="nav-sec">Calendar</div>
     <div class="nav-item" onclick="showView('meetings',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="nav-label">All Meetings</span></div>
     <div class="nav-item" onclick="showView('demos',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></span><span class="nav-label">Demo Feedback</span></div>
+    <div class="nav-item" onclick="showView('health',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/></svg></span><span class="nav-label">Health Check</span></div>
     <div class="nav-sec">Team</div>
     <div class="nav-item" onclick="showView('updates',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="nav-label">Update Requests</span><span id="upd-badge" class="nav-badge" style="display:none;background:var(--purple)"></span></div>
     <div class="nav-item" onclick="showView('onboarding',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span><span class="nav-label">Onboarding</span></div>
@@ -5188,12 +5260,12 @@ function showView(v,el){
   var T={dashboard:'Dashboard',prospects:'All Prospects',reminders:'Reminders',
     active:'Active Leads',closed:'Deals Closed',meetings:'All Meetings',
     updates:'Update Requests',onboarding:'Onboarding',journal:'Daily Log',
-    meetingnotes:'Meeting Notes',accounts:'Accounts & Billing',users:'Users',roles:'Roles & Permissions',whatsapp:'WhatsApp Enquiries',journey:'Client Journey',demos:'Demo Feedback',appreviews:'App Reviews'};
+    meetingnotes:'Meeting Notes',accounts:'Accounts & Billing',users:'Users',roles:'Roles & Permissions',whatsapp:'WhatsApp Enquiries',journey:'Client Journey',demos:'Demo Feedback',appreviews:'App Reviews',health:'Client Health Check'};
   var S={dashboard:'',prospects:'All school contacts',reminders:'Upcoming follow-ups',
     active:'Schools in your pipeline',closed:'Signed agreements & revenue',
     meetings:'Your scheduled meetings',updates:'Client-requested updates',
     onboarding:'Track each signed school',journal:'Quick log of visits & calls',
-    meetingnotes:'Notes from school meetings',accounts:'Billing, invoices & payments',users:'Team members and their roles',whatsapp:'Client enquiries received on WhatsApp',journey:'Every interaction with a client, from first contact to today',demos:'Register demos and track client feedback on each one',appreviews:'Google Play and App Store reviews in one place',roles:'Control what each role can access'};
+    meetingnotes:'Notes from school meetings',accounts:'Billing, invoices & payments',users:'Team members and their roles',whatsapp:'Client enquiries received on WhatsApp',journey:'Every interaction with a client, from first contact to today',demos:'Register demos and track client feedback on each one',appreviews:'Google Play and App Store reviews in one place',health:'Monday check-in: is everything working for each client?',roles:'Control what each role can access'};
 
   document.getElementById('pg-title').textContent = T[v]||v;
   var _cName = sessionStorage.getItem('_cUser')||_currentUser;
@@ -7268,6 +7340,7 @@ function render(){
   else if(curView==='journey')renderJourney(c);
   else if(curView==='demos')renderDemos(c);
   else if(curView==='appreviews')renderAppReviews(c);
+  else if(curView==='health')renderHealth(c);
   else if(curView==='users')renderUsersView(c);
   else if(curView==='roles')renderRolesView(c);
 }
@@ -9683,6 +9756,7 @@ var RB_MENU=[
     {id:'wa-own',label:'My assigned chats'},{id:'wa-unassigned',label:'Unassigned queue'},{id:'wa-all',label:'All chats (supervisor)'}]},
   {id:'journey',label:'Client Journey'},
   {id:'appreviews',label:'App Reviews'},
+  {id:'health',label:'Client Health Check'},
   {id:'demos',label:'Demo Feedback',children:[{id:'demo-register',label:'Demo Register'},{id:'demo-reviews',label:'Reviews'}]},
   {id:'prospects',label:'All Prospects'},
   {id:'reminders',label:'Reminders'},
@@ -10047,7 +10121,7 @@ function crmCan(id,act){
   var p=(r.perms||{})[CRM_VIEW_KEY[id]||id]; return !!(p&&p[act||'view']);
 }
 function crmFirstAllowed(){
-  var order=['dashboard','whatsapp','journey','appreviews','demos','prospects','reminders','active','closed','meetings','updates','onboarding','journal','meetingnotes','accounts','users','roles'];
+  var order=['dashboard','whatsapp','journey','appreviews','health','demos','prospects','reminders','active','closed','meetings','updates','onboarding','journal','meetingnotes','accounts','users','roles'];
   for(var i=0;i<order.length;i++) if(crmCan(order[i])) return order[i];
   return null;
 }
@@ -10301,7 +10375,7 @@ function crmCreateLogin(email,password){
       if(wa) a.appendChild(wa); if(rem) col.appendChild(rem); if(ar) col.appendChild(ar); a.appendChild(col);
       box.appendChild(sec('Needs attention')); box.appendChild(a);
       var b=document.createElement('div'); b.className='dv2-b'; var dc=demoCard();
-      if(mtgC) b.appendChild(mtgC); if(dc) b.appendChild(dc); if(onb) b.appendChild(onb);
+      if(mtgC) b.appendChild(mtgC); if(dc) b.appendChild(dc); if(typeof hcDashCard==='function') b.appendChild(hcDashCard()); if(onb) b.appendChild(onb);
       box.appendChild(sec('This week')); box.appendChild(b);
       if(pros){ box.appendChild(sec('Pipeline')); box.appendChild(pros); }
       wrap.innerHTML=''; wrap.appendChild(box);
