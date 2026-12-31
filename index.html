@@ -3307,6 +3307,27 @@ document.addEventListener('DOMContentLoaded',function(){
 .ar-mini-k{display:flex;gap:14px;font-size:12px;color:#5d6178}.ar-mini-k b{color:#1b1d33}
 @media(max-width:1000px){.ar-top{grid-template-columns:1fr}}
 </style>
+<style id="dash-v2-css">
+.dv2{display:flex;flex-direction:column;gap:18px}
+.dv2 .section-card{margin:0!important;display:flex;flex-direction:column}
+.dv2-sec{display:flex;align-items:center;gap:10px;margin:6px 2px -6px;font-size:11px;font-weight:750;letter-spacing:1px;text-transform:uppercase;color:#8a8fa8}
+.dv2-sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#e6e8f0,transparent)}
+.dv2-a{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.dv2-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.dv2-col>.section-card{flex:none}.dv2-col>.section-card:last-child{flex:1}
+.dv2-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.dv2 #d-mtglist{max-height:260px!important}
+.dv2 #d-remlist{max-height:180px!important}
+.dv2 #d-onblist{max-height:240px!important}
+.dv2 .wa-card .wa-mini{flex:1}
+.dv2-demo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.dv2-demo div{background:#f7f7fb;border-radius:12px;padding:10px 12px}
+.dv2-demo b{display:block;font-size:20px;color:#1b1d33}.dv2-demo span{font-size:11.5px;color:#8a8fa8}
+.dv2-next{margin-top:12px;padding:10px 12px;border:1px dashed #e0dcff;border-radius:12px;font-size:12.5px;color:#4b4f66}
+.dv2-next b{color:#1b1d33}
+@media(max-width:1100px){.dv2-b{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.dv2-a,.dv2-b{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -10111,6 +10132,44 @@ function crmCreateLogin(email,password){
     }).observe(document.body,{childList:true,subtree:true,characterData:true});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+<script>
+/* ═══ Dashboard v2 layout: reorganise cards into clear rows ═══ */
+(function(){
+  function demoCard(){
+    if(typeof DM==='undefined') return null;
+    var rec=DM.list.filter(function(d){return d.status==='received';}), avg=rec.length?rec.reduce(function(a,d){return a+dmAvg(d.review);},0)/rec.length:0;
+    var wait=DM.list.filter(function(d){return d.status==='sent';}).length, low=rec.filter(function(d){return dmAvg(d.review)<3;}).length;
+    var next=DM.list.filter(function(d){return d.when>=Date.now();}).sort(function(a,b){return a.when-b.when;})[0];
+    var el=document.createElement('div'); el.className='section-card';
+    el.innerHTML='<div class="section-head"><span class="section-title">Demo Feedback</span><button class="btn btn-ghost btn-sm" onclick="showView(\'demos\',document.querySelector(\'.nav-item[onclick^=&quot;showView(\\\'demos\\\'&quot;]\'))">Open \u2192</button></div>'+
+      '<div class="dv2-demo"><div><b>'+(rec.length?avg.toFixed(1):'\u2014')+'<span style="font-size:12px"> / 5</span></b><span>Average rating</span></div><div><b>'+wait+'</b><span>Awaiting feedback</span></div>'+
+      '<div><b>'+rec.length+'</b><span>Reviews received</span></div><div><b style="color:'+(low?'#dc2626':'#1b1d33')+'">'+low+'</b><span>Need attention</span></div></div>'+
+      (next?'<div class="dv2-next">Next demo: <b>'+dmE(next.school)+'</b><br>'+dmWhen(next.when)+' \u00b7 '+dmE(dmAg(next.agent).name)+'</div>':'');
+    return el;
+  }
+  var _rd=window.renderDash;
+  window.renderDash=function(c){
+    _rd.apply(this,arguments);
+    try{
+      var wrap=c.querySelector('.fi-anim')||c, card=function(id){var e=document.getElementById(id);return e&&e.closest('.section-card');};
+      var stats=wrap.querySelector('.stats-grid'), pros=card('d-plist'), wa=wrap.querySelector('.wa-card');
+      var two=wrap.querySelector('.dash-two'), ar=two?[].slice.call(two.children).filter(function(x){return x!==wa;})[0]:null;
+      var mtgC=card('d-mtglist'), rem=card('d-remlist'), onb=card('d-onblist');
+      var sec=function(txt){var s=document.createElement('div');s.className='dv2-sec';s.textContent=txt;return s;};
+      var box=document.createElement('div'); box.className='dv2';
+      if(stats) box.appendChild(stats);
+      var a=document.createElement('div'); a.className='dv2-a'; var col=document.createElement('div'); col.className='dv2-col';
+      if(wa) a.appendChild(wa); if(rem) col.appendChild(rem); if(ar) col.appendChild(ar); a.appendChild(col);
+      box.appendChild(sec('Needs attention')); box.appendChild(a);
+      var b=document.createElement('div'); b.className='dv2-b'; var dc=demoCard();
+      if(mtgC) b.appendChild(mtgC); if(dc) b.appendChild(dc); if(onb) b.appendChild(onb);
+      box.appendChild(sec('This week')); box.appendChild(b);
+      if(pros){ box.appendChild(sec('Pipeline')); box.appendChild(pros); }
+      wrap.innerHTML=''; wrap.appendChild(box);
+    }catch(e){ console.warn('dash layout',e); }
+  };
 })();
 </script>
 </body>
