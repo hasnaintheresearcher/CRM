@@ -2606,7 +2606,7 @@ function renderWhatsapp(c){
   if(_waSel){ var cc=WA_DATA.find(function(x){return x.id===_waSel;}); if(cc&&cc.unread){ cc.unread=0; setTimeout(waBadge,0); } }
 }
 function waBadge(){ var b=document.getElementById('wa-nav-badge'); if(!b) return; var u=waUnreadTotal(); b.textContent=u; b.style.display=u?'':'none'; }
-document.addEventListener('DOMContentLoaded',function(){ setTimeout(waBadge,0); });
+document.addEventListener('DOMContentLoaded',function(){ setTimeout(waBadge,0); setTimeout(function(){var b=document.getElementById('ar-nav-badge');if(b&&typeof arNeg24==='function'){var n=arNeg24().length;b.textContent=n;b.style.display=n?'':'none';}},0); });
 </script>
 <script>
 /* ═══ Client Journey (story view, sample data) ═══ */
@@ -2877,6 +2877,76 @@ function dmSubmit(){
   var d=DM.list.find(function(x){return x.id===_dmFb.id;});
   d.review={overall:_dmFb.overall,knowledge:_dmFb.knowledge,clarity:_dmFb.clarity,relevance:_dmFb.relevance,nps:_dmFb.nps,comment:document.getElementById('dm-com').value.trim()||'(No comment)',ts:Date.now()};
   d.status='received'; dmSave(); dmClose(); try{toast('\u2713','Feedback recorded');}catch(e){} _dmTab='reviews'; render();
+}
+</script>
+<script>
+/* ═══ App Reviews (screens, sample data) ═══ */
+var _arStore='',_arStar=0,_arStatus='';
+var AR=(function(){
+  var H=36e5,now=Date.now();
+  function r(id,store,stars,hrs,user,title,text,ver,status,owner){return {id:id,store:store,stars:stars,ts:now-hrs*H,user:user,title:title,text:text,ver:ver,status:status||'new',owner:owner||''};}
+  return [
+    r('r1','play',1,1.5,'Asif M.','App crashes on fee screen','Since the last update the app closes whenever I open the fee voucher. Please fix urgently.','3.4.1','new'),
+    r('r2','ios',2,5,'Rabia S.','Notifications late','Attendance notifications arrive hours later. Used to be instant.','3.4.1','ack','a_sara'),
+    r('r3','play',5,8,'Hamza K.','Very helpful for parents','Fee reminders and results in one place. Great work SimpliEd!','3.4.1','replied','a_ali'),
+    r('r4','play',4,20,'Nida F.','Good but slow login','Works well overall, login takes a while on mobile data.','3.4.0','new'),
+    r('r5','ios',5,30,'Omar A.','Best school app','Clean design and the timetable view is excellent.','3.4.0','replied','a_zain'),
+    r('r6','play',1,40,'Zeeshan R.','Cannot see results','Result card shows blank page for my daughter\u2019s class.','3.4.0','esc','a_zain'),
+    r('r7','play',5,55,'Maria T.','Love it','Homework section is very easy to use.','3.4.0','replied','a_ali'),
+    r('r8','ios',4,70,'Saad H.','Nice update','Dark mode looks great. Please add Urdu language.','3.4.0','ack','a_sara'),
+    r('r9','play',3,96,'Kiran B.','Okay','Does the job but chat with teacher is missing.','3.3.9','new'),
+    r('r10','play',5,120,'Ahmed N.','Excellent','Paying fees through the app saved us a trip to the bank.','3.3.9','replied','a_ali'),
+    r('r11','ios',5,150,'Fatima Z.','Smooth','Everything works as expected.','3.3.9','replied','a_zain'),
+    r('r12','play',2,190,'Usman G.','Login issues','OTP does not arrive on Jazz numbers.','3.3.9','replied','a_sara'),
+    r('r13','play',5,240,'Sadia P.','Great support','Support team fixed my issue within an hour.','3.3.8','replied','a_ali'),
+    r('r14','ios',4,280,'Bilal Q.','Good','Would like PDF download of report cards.','3.3.8','replied','a_zain')
+  ];
+})();
+var AR_TOTALS={play:{avg:4.3,count:1842},ios:{avg:4.5,count:612}};
+function arE(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function arStars(n){var s='';for(var i=1;i<=5;i++)s+=i<=n?'\u2605':'<span class="off">\u2605</span>';return '<span class="dm-stars">'+s+'</span>';}
+function arNeg24(){return AR.filter(function(r){return r.stars<=2&&Date.now()-r.ts<864e5&&r.status!=='replied';});}
+function arOverall(){var p=AR_TOTALS.play,i=AR_TOTALS.ios;return (p.avg*p.count+i.avg*i.count)/(p.count+i.count);}
+function arGo(){var n=document.querySelector('.nav-item[onclick^="showView(\'appreviews\'"]');showView('appreviews',n);}
+function arDashCard(){
+  var neg=arNeg24(), last24=AR.filter(function(r){return Date.now()-r.ts<864e5;}).length, latest=AR.slice().sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
+  return '<div class="section-card">'+
+   '<div class="section-head"><span class="section-title" style="display:flex;align-items:center;gap:8px"><span class="wa-ico" style="background:rgba(245,158,11,.14);color:#d97706"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></span>App Reviews'+(neg.length?' <span class="section-count" style="background:#fee2e2;color:#dc2626">'+neg.length+' low</span>':'')+'</span>'+
+   '<span style="display:flex;align-items:center;gap:8px"><button class="btn btn-ghost btn-sm" onclick="arGo()">See all \u2192</button></span></div>'+
+   '<div class="ar-mini-top"><span class="big">'+arOverall().toFixed(1)+'</span>'+arStars(Math.round(arOverall()))+'<div class="ar-mini-k"><span><b>'+last24+'</b> new today</span><span>Play <b>'+AR_TOTALS.play.avg+'</b></span><span>App Store <b>'+AR_TOTALS.ios.avg+'</b></span></div></div>'+
+   '<div class="wa-mini">'+latest.map(function(r){return '<div class="wa-row'+(r.stars<=2?' unread':'')+'" onclick="arGo()"><div class="ar-src '+r.store+'" style="width:34px;height:34px;font-size:10.5px">'+(r.store==='play'?'GP':'iOS')+'</div><div class="wa-main"><div class="wa-top"><span class="wa-name">'+arE(r.title)+'</span><span class="wa-time">'+waAgo(r.ts)+'</span></div><div class="wa-msg">'+arStars(r.stars)+'<span class="wa-txt">'+arE(r.text)+'</span></div></div></div>';}).join('')+'</div></div>';
+}
+function arSet(k,v){ if(k==='store')_arStore=_arStore===v?'':v; if(k==='star')_arStar=_arStar===v?0:v; if(k==='status')_arStatus=_arStatus===v?'':v; render(); }
+function arUpd(id,field,val){ var r=AR.find(function(x){return x.id===id;}); r[field]=val; if(field==='owner'&&val&&r.status==='new') r.status='ack'; render(); try{toast('\u2713','Review updated');}catch(e){} }
+function renderAppReviews(c){
+  var neg=arNeg24(), all=AR.slice().sort(function(a,b){return b.ts-a.ts;});
+  var dist=[5,4,3,2,1].map(function(s){var n=AR.filter(function(r){return r.stars===s;}).length;return {s:s,n:n};}), max=Math.max.apply(null,dist.map(function(d){return d.n;}))||1;
+  var col={5:'#22c55e',4:'#84cc16',3:'#f59e0b',2:'#f97316',1:'#ef4444'};
+  var days=[];for(var i=13;i>=0;i--){var d0=new Date();d0.setHours(0,0,0,0);d0.setDate(d0.getDate()-i);var d1=d0.getTime()+864e5;var xs=AR.filter(function(r){return r.ts>=d0.getTime()&&r.ts<d1;});var base=4.2+Math.sin(i*1.3)*.25;var avg=xs.length?xs.reduce(function(a,r){return a+r.stars;},0)/xs.length:base;days.push({d:d0,avg:avg,n:xs.length});}
+  var trend=days.map(function(d){var h=Math.max(8,(d.avg-1)/4*100);var cc=d.avg>=4?'#8b7bff':d.avg>=3?'#f59e0b':'#ef4444';return '<div style="height:'+h+'%;background:'+cc+'" data-t="'+d.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+d.avg.toFixed(1)+'\u2605"></div>';}).join('');
+  var list=all.filter(function(r){return (!_arStore||r.store===_arStore)&&(!_arStar||r.stars===_arStar)&&(!_arStatus||r.status===_arStatus);});
+  var chip=function(k,v,l,on){return '<button class="cj-chip'+(on?' on':'')+'" onclick="arSet(\''+k+'\','+(typeof v==='number'?v:'\''+v+'\'')+')">'+l+'</button>';};
+  var stLbl={new:'New',ack:'Acknowledged',replied:'Replied',esc:'Escalated'};
+  var ag=(typeof WA_AGENTS!=='undefined'?WA_AGENTS:[]);
+  var rows=list.map(function(r){
+    return '<div class="ar-rv'+(r.stars<=2&&r.status!=='replied'?' neg':'')+'"><div class="ar-src '+r.store+'">'+(r.store==='play'?'GP':'iOS')+'</div>'+
+     '<div><div class="ar-rv-h">'+arStars(r.stars)+'<b>'+arE(r.title)+'</b>'+(r.stars<=2&&r.status!=='replied'?'<span class="dm-flag">Low rating</span>':'')+'</div><p>'+arE(r.text)+'</p>'+
+     '<div class="m"><span>'+arE(r.user)+'</span><span>'+(r.store==='play'?'Google Play':'App Store')+'</span><span>v'+r.ver+'</span><span>'+waAgo(r.ts)+'</span></div></div>'+
+     '<div class="ar-side"><span class="ar-st '+r.status+'">'+stLbl[r.status]+'</span>'+
+       '<select onchange="arUpd(\''+r.id+'\',\'owner\',this.value)"><option value="">Assign\u2026</option>'+ag.map(function(a){return '<option value="'+a.id+'"'+(r.owner===a.id?' selected':'')+'>'+arE(a.name)+'</option>';}).join('')+'</select>'+
+       '<select onchange="arUpd(\''+r.id+'\',\'status\',this.value)">'+Object.keys(stLbl).map(function(k){return '<option value="'+k+'"'+(r.status===k?' selected':'')+'>'+stLbl[k]+'</option>';}).join('')+'</select></div></div>';
+  }).join('')||'<div class="wa-empty">No reviews match these filters.</div>';
+  c.innerHTML='<div class="fi-anim">'+
+   '<div class="wa-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Preview with sample reviews. Live reviews will sync from Google Play and the App Store once the store accounts are connected.</div>'+
+   (neg.length?'<div class="ar-alert"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div><div><b>'+neg.length+' low-rated review'+(neg.length>1?'s':'')+' in the last 24 hours</b><br><span>'+neg.map(function(r){return '\u201c'+arE(r.title)+'\u201d ('+r.stars+'\u2605, v'+r.ver+')';}).join(' · ')+'</span></div><button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="_arStar=0;_arStatus=\'\';_arStore=\'\';arSet(\'star\',1)">Review now</button></div>':'')+
+   '<div class="ar-top">'+
+    '<div class="ar-box"><h4>OVERALL RATING</h4><div class="ar-score"><span class="big">'+arOverall().toFixed(1)+'</span><div>'+arStars(Math.round(arOverall()))+'<div style="font-size:12px;color:#8a8fa8;margin-top:4px">'+(AR_TOTALS.play.count+AR_TOTALS.ios.count).toLocaleString()+' ratings</div></div></div>'+
+      '<div class="ar-stores"><div class="ar-store">Google Play<b>'+AR_TOTALS.play.avg+' \u2605</b>'+AR_TOTALS.play.count.toLocaleString()+' ratings</div><div class="ar-store">App Store<b>'+AR_TOTALS.ios.avg+' \u2605</b>'+AR_TOTALS.ios.count.toLocaleString()+' ratings</div></div></div>'+
+    '<div class="ar-box"><h4>RECENT REVIEWS BY STARS</h4><div class="ar-dist">'+dist.map(function(d){return '<div class="ar-dr"><span>'+d.s+'\u2605</span><div class="b"><i style="width:'+(d.n/max*100)+'%;background:'+col[d.s]+'"></i></div><span style="text-align:right">'+d.n+'</span></div>';}).join('')+'</div></div>'+
+    '<div class="ar-box"><h4>DAILY AVERAGE \u00b7 LAST 14 DAYS</h4><div class="ar-trend">'+trend+'</div><div class="ar-tl"><span>'+days[0].d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</span><span>Today</span></div></div>'+
+   '</div>'+
+   '<div class="ar-bar">'+chip('store','play','Google Play',_arStore==='play')+chip('store','ios','App Store',_arStore==='ios')+'<span style="width:8px"></span>'+[5,4,3,2,1].map(function(s){return chip('star',s,s+'\u2605',_arStar===s);}).join('')+'<span style="width:8px"></span>'+Object.keys(stLbl).map(function(k){return chip('status',k,stLbl[k],_arStatus===k);}).join('')+'</div>'+
+   '<div class="dm-card">'+rows+'</div></div>';
 }
 </script>
 <style id="line-icons-css">
@@ -3197,6 +3267,46 @@ document.addEventListener('DOMContentLoaded',function(){
 .dm-nps-l{display:flex;justify-content:space-between;font-size:10.5px;color:#8a8fa8;margin-top:4px}
 @media(max-width:1000px){.dm-grid{grid-template-columns:repeat(2,1fr)}.dm-two{grid-template-columns:1fr}.dm-t .hide-sm{display:none}}
 </style>
+<style id="ar-css">
+@media(max-width:1000px){.dash-two{grid-template-columns:1fr!important}}
+.ar-alert{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#fef2f2,#fff);border:1px solid #fecaca;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.ar-alert .ic{width:34px;height:34px;border-radius:10px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ar-alert b{color:#991b1b;font-size:13.5px}.ar-alert span{font-size:12.5px;color:#7f1d1d}
+.ar-top{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;gap:16px;margin-bottom:16px}
+.ar-box{background:#fff;border:1px solid #eceef4;border-radius:16px;padding:16px}
+.ar-box h4{margin:0 0 10px;font-size:12px;color:#8a8fa8;font-weight:650}
+.ar-score{display:flex;align-items:center;gap:16px}
+.ar-score .big{font-size:44px;font-weight:800;color:#1b1d33;line-height:1}
+.ar-stores{display:flex;gap:8px;margin-top:12px}
+.ar-store{flex:1;background:#f7f7fb;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#5d6178}
+.ar-store b{display:block;font-size:15px;color:#1b1d33}
+.ar-dist{display:grid;gap:6px}
+.ar-dr{display:grid;grid-template-columns:22px 1fr 34px;gap:8px;align-items:center;font-size:12px;color:#5d6178}
+.ar-dr .b{height:8px;border-radius:8px;background:#eef0f6;overflow:hidden}.ar-dr .b i{display:block;height:100%;border-radius:8px}
+.ar-trend{display:flex;align-items:flex-end;gap:4px;height:92px}
+.ar-trend div{flex:1;border-radius:5px 5px 2px 2px;position:relative;min-height:4px}
+.ar-trend div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#1b1d33;color:#fff;font-size:10.5px;padding:3px 6px;border-radius:6px;white-space:nowrap;margin-bottom:4px}
+.ar-tl{display:flex;justify-content:space-between;font-size:10.5px;color:#8a8fa8;margin-top:6px}
+.ar-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.ar-rv{display:grid;grid-template-columns:40px 1fr auto;gap:12px;padding:14px 16px;border-bottom:1px solid #f4f5f8}
+.ar-rv:last-child{border-bottom:0}
+.ar-rv.neg{background:linear-gradient(90deg,#fff5f5,transparent 55%)}
+.ar-src{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px}
+.ar-src.play{background:linear-gradient(135deg,#22c55e,#0ea5e9)}.ar-src.ios{background:linear-gradient(135deg,#1b1d33,#4b5563)}
+.ar-rv-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ar-rv-h b{font-size:13px;color:#1b1d33}
+.ar-rv p{margin:5px 0 0;font-size:12.8px;color:#4b4f66;line-height:1.5}
+.ar-rv .m{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:11.5px;color:#8a8fa8}
+.ar-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ar-st{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ar-st.new{background:#eef2ff;color:#4f46e5}.ar-st.ack{background:#fff7ed;color:#c2410c}.ar-st.replied{background:#ecfdf5;color:#059669}.ar-st.esc{background:#fef2f2;color:#dc2626}
+.ar-side select{padding:5px 8px;border:1px solid #e4e6ef;border-radius:8px;font:inherit;font-size:12px;background:#fff}
+.dash-two .section-title{white-space:nowrap}
+.ar-mini-top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.ar-mini-top .big{font-size:30px;font-weight:800;color:#1b1d33}
+.ar-mini-k{display:flex;gap:14px;font-size:12px;color:#5d6178}.ar-mini-k b{color:#1b1d33}
+@media(max-width:1000px){.ar-top{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -3294,6 +3404,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="nav-item" onclick="showView('reminders',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span class="nav-label">Reminders</span><span id="rem-badge" class="nav-badge" style="display:none"></span></div>
     <div class="nav-item" onclick="showView('whatsapp',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-4.95A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9.5 9.5c.3 1.6 1.4 3.4 3.5 4.5l1.2-1.1 1.8.8v1.4c-3.6.3-7.4-3.3-7.7-7h1.4l.8 1.8z"/></svg></span><span class="nav-label">WhatsApp Enquiries</span><span class="nav-badge" id="wa-nav-badge"></span></div>
     <div class="nav-item" onclick="showView('journey',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="7" cy="19" r="2"/><path d="M7 6h6a4 4 0 0 1 0 8H9a2.5 2.5 0 0 0 0 5h0"/></svg></span><span class="nav-label">Client Journey</span></div>
+    <div class="nav-item" onclick="showView('appreviews',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 7l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 13l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg></span><span class="nav-label">App Reviews</span><span class="nav-badge" id="ar-nav-badge"></span></div>
     <div class="nav-sec">Pipeline</div>
     <div class="nav-item" onclick="showView('active',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nav-label">Active Leads</span></div>
     <div class="nav-item" onclick="showView('closed',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="nav-label">Deals Closed</span></div>
@@ -4919,12 +5030,12 @@ function showView(v,el){
   var T={dashboard:'Dashboard',prospects:'All Prospects',reminders:'Reminders',
     active:'Active Leads',closed:'Deals Closed',meetings:'All Meetings',
     updates:'Update Requests',onboarding:'Onboarding',journal:'Daily Log',
-    meetingnotes:'Meeting Notes',accounts:'Accounts & Billing',users:'Users',roles:'Roles & Permissions',whatsapp:'WhatsApp Enquiries',journey:'Client Journey',demos:'Demo Feedback'};
+    meetingnotes:'Meeting Notes',accounts:'Accounts & Billing',users:'Users',roles:'Roles & Permissions',whatsapp:'WhatsApp Enquiries',journey:'Client Journey',demos:'Demo Feedback',appreviews:'App Reviews'};
   var S={dashboard:'',prospects:'All school contacts',reminders:'Upcoming follow-ups',
     active:'Schools in your pipeline',closed:'Signed agreements & revenue',
     meetings:'Your scheduled meetings',updates:'Client-requested updates',
     onboarding:'Track each signed school',journal:'Quick log of visits & calls',
-    meetingnotes:'Notes from school meetings',accounts:'Billing, invoices & payments',users:'Team members and their roles',whatsapp:'Client enquiries received on WhatsApp',journey:'Every interaction with a client, from first contact to today',demos:'Register demos and track client feedback on each one',roles:'Control what each role can access'};
+    meetingnotes:'Notes from school meetings',accounts:'Billing, invoices & payments',users:'Team members and their roles',whatsapp:'Client enquiries received on WhatsApp',journey:'Every interaction with a client, from first contact to today',demos:'Register demos and track client feedback on each one',appreviews:'Google Play and App Store reviews in one place',roles:'Control what each role can access'};
 
   document.getElementById('pg-title').textContent = T[v]||v;
   var _cName = sessionStorage.getItem('_cUser')||_currentUser;
@@ -6998,6 +7109,7 @@ function render(){
   else if(curView==='whatsapp')renderWhatsapp(c);
   else if(curView==='journey')renderJourney(c);
   else if(curView==='demos')renderDemos(c);
+  else if(curView==='appreviews')renderAppReviews(c);
   else if(curView==='users')renderUsersView(c);
   else if(curView==='roles')renderRolesView(c);
 }
@@ -7069,7 +7181,7 @@ function renderDash(c){
     '<div id="d-plist" class="prospect-list"></div>'+
   '</div>'+
 
-  waDashCard()+
+  '<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start" class="dash-two">'+waDashCard()+arDashCard()+'</div>'+
   // ── BOTTOM ROW ──
   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:0">'+
     // Upcoming meetings
@@ -9412,6 +9524,7 @@ var RB_MENU=[
   {id:'whatsapp',label:'WhatsApp Enquiries',children:[
     {id:'wa-own',label:'My assigned chats'},{id:'wa-unassigned',label:'Unassigned queue'},{id:'wa-all',label:'All chats (supervisor)'}]},
   {id:'journey',label:'Client Journey'},
+  {id:'appreviews',label:'App Reviews'},
   {id:'demos',label:'Demo Feedback',children:[{id:'demo-register',label:'Demo Register'},{id:'demo-reviews',label:'Reviews'}]},
   {id:'prospects',label:'All Prospects'},
   {id:'reminders',label:'Reminders'},
@@ -9776,7 +9889,7 @@ function crmCan(id,act){
   var p=(r.perms||{})[CRM_VIEW_KEY[id]||id]; return !!(p&&p[act||'view']);
 }
 function crmFirstAllowed(){
-  var order=['dashboard','whatsapp','journey','demos','prospects','reminders','active','closed','meetings','updates','onboarding','journal','meetingnotes','accounts','users','roles'];
+  var order=['dashboard','whatsapp','journey','appreviews','demos','prospects','reminders','active','closed','meetings','updates','onboarding','journal','meetingnotes','accounts','users','roles'];
   for(var i=0;i<order.length;i++) if(crmCan(order[i])) return order[i];
   return null;
 }
