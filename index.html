@@ -3398,6 +3398,47 @@ document.addEventListener('DOMContentLoaded',function(){
 /* emoji in section titles */
 .section-title .em{display:none}
 </style>
+<style id="align-fix">
+/* headings: everything vertically centred on one line */
+.section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px;min-height:34px;margin-bottom:14px!important;padding-bottom:12px!important;border-bottom:1px solid #f1f2f6}
+.section-head>*{display:flex;align-items:center;gap:8px;margin:0!important}
+.section-title{display:inline-flex!important;align-items:center!important;gap:8px;line-height:1.2!important;margin:0!important}
+.section-title svg,.section-title .wa-ico,.section-title .nav-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle;margin:0!important}
+.section-count,.section-head .ar-st,.section-head .dm-flag{display:inline-flex!important;align-items:center;height:20px;line-height:1!important;padding:0 8px!important;margin:0!important}
+.section-head .btn,.section-head select{height:30px;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;line-height:1!important;margin:0!important}
+/* stat cards: label, value, sub aligned; icon centred against label */
+.stat-card{display:flex!important;flex-direction:column;justify-content:center;padding:18px 20px!important;position:relative}
+.stat-label{font-size:11.5px!important;letter-spacing:.6px;line-height:1.2!important;margin:0 0 8px!important;padding-right:32px}
+.stat-val{font-size:30px!important;line-height:1!important;margin:0 0 6px!important}
+.stat-sub{line-height:1.3!important;margin:0!important}
+.stat-ico{position:absolute!important;top:16px!important;right:18px!important;transform:none!important;display:flex!important;align-items:center;justify-content:center;width:22px!important;height:22px!important}
+/* modals: title centred, actions centred */
+.modal-head,.modal-header{display:flex!important;align-items:center!important;justify-content:center!important;position:relative;text-align:center}
+.modal-head .modal-close,.modal-header .modal-close,.modal-head button:last-child{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+.modal-title,.modal-head h3,.modal-header h3{margin:0!important;text-align:center;line-height:1.3!important}
+.modal-foot,.modal-footer,.modal-actions{display:flex!important;justify-content:center!important;align-items:center;gap:10px}
+.swal2-title{text-align:center!important}.swal2-actions{justify-content:center!important}
+.modal .mh{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;position:relative;padding:20px 52px 16px!important;gap:3px}
+.modal .mh .mt{margin:0!important;font-size:17px!important;line-height:1.3!important}
+.modal .mh .ms-m{margin:0!important;font-size:12.5px;color:#8a8fa8}
+.modal .mh .mc2{position:absolute!important;right:16px;top:50%!important;transform:translateY(-50%);margin:0!important}
+.modal .mf,.modal .modal-foot,.modal .m-foot{justify-content:center!important}
+/* stat cards: centre their contents */
+.stat-card{align-items:center;text-align:center}
+.stat-label{padding-right:0!important}
+/* row section labels */
+.dv2-sec{margin:8px 2px -4px!important;line-height:1}
+/* page header */
+.topbar,.page-head{align-items:center!important}
+.page-title,.topbar-title{line-height:1.2!important;margin:0!important}
+/* list rows: avatar centred to text block */
+.wa-row{align-items:center!important}
+.wa-av,.ar-src{align-self:center!important;margin:0!important}
+/* empty states centred */
+.dv2 .section-card>div:last-child:only-of-type{text-align:center}
+/* tables: header cells centred vertically */
+th,td{vertical-align:middle!important}
+</style>
 </head>
 <body>
 
