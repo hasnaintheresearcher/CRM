@@ -3328,6 +3328,43 @@ document.addEventListener('DOMContentLoaded',function(){
 @media(max-width:1100px){.dv2-b{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.dv2-a,.dv2-b{grid-template-columns:1fr}}
 </style>
+<style id="dash-v2-inner">
+/* consistent card shell */
+.dv2 .section-card{padding:18px 18px 16px!important;border-radius:16px!important}
+.dv2 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px!important;padding:0!important;min-height:32px;flex-wrap:nowrap}
+.dv2 .section-title{font-size:14px!important;font-weight:700!important;color:#1b1d33;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.dv2 .section-head .btn{flex-shrink:0}
+.dv2 .section-count{font-size:11px!important;font-weight:700;padding:2px 8px!important;border-radius:999px}
+.dv2 .wa-demo{display:none}
+/* list rows inside cards */
+.dv2 .wa-mini{margin:0 -6px}
+.dv2 .wa-row{padding:10px 6px;align-items:flex-start}
+.dv2 .wa-top{flex-wrap:wrap;row-gap:1px}
+.dv2 .wa-name{max-width:60%}
+.dv2 .wa-org{order:3;flex-basis:100%;font-size:11.5px}
+.dv2 .wa-time{order:2}
+.dv2 .wa-msg{margin-top:4px}
+.dv2 .wa-av{margin-top:2px}
+/* app reviews summary */
+.dv2 .ar-mini-top{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:10px;margin:0 0 8px}
+.dv2 .ar-mini-top .big{font-size:32px;line-height:1}
+.dv2 .ar-mini-k{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dv2 .ar-mini-k span{background:#f7f7fb;border-radius:10px;padding:7px 9px;font-size:11px;color:#8a8fa8;display:flex;flex-direction:column;gap:1px}
+.dv2 .ar-mini-k b{font-size:14px;color:#1b1d33;order:-1}
+/* empty states */
+.dv2 .empty,.dv2 .wa-empty,.dv2 [id^="d-"] .empty-state,.dv2 .no-data{display:flex;align-items:center;justify-content:center;min-height:96px;text-align:center;color:#9aa0b4!important;font-size:12.5px!important;background:#fafbfd;border:1px dashed #e6e8f0;border-radius:12px;padding:16px}
+.dv2 #d-remlist>div[style*="text-align:center"],.dv2 #d-mtglist>div[style*="text-align:center"],.dv2 #d-plist>div[style*="text-align:center"],.dv2 #d-onblist>div[style*="text-align:center"]{display:flex!important;align-items:center;justify-content:center;min-height:96px;color:#9aa0b4!important;font-size:12.5px!important;background:#fafbfd;border:1px dashed #e6e8f0;border-radius:12px;padding:16px!important}
+.dv2 #d-onblist:empty::before{content:"No schools in onboarding yet";display:flex;align-items:center;justify-content:center;min-height:96px;color:#9aa0b4;font-size:12.5px;background:#fafbfd;border:1px dashed #e6e8f0;border-radius:12px}
+/* stat cards: even text */
+.dv2 .stats-grid{gap:14px!important;margin:0!important}
+.dv2 .stat-card{min-height:118px}
+.dv2 .stat-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* demo summary */
+.dv2-demo div{display:flex;flex-direction:column;gap:2px}
+/* prospects card */
+.dv2 .dash-search-wrap{margin:0 0 12px!important}
+.dv2 .tab-bar{margin:0 0 12px!important}
+</style>
 </head>
 <body>
 
